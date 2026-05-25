@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — Your Expat Partner</title>
+  <meta name="description" content="Get in touch with Your Expat Partner about your relocation to Atlanta.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div id="site-header"></div>
+
+  <section class="hero">
+    <div class="container">
+      <div style="max-width:740px;text-align:center;margin:0 auto">
+        <span class="eyebrow">Contact</span>
+        <h1>Let's start a conversation.</h1>
+        <p class="lead">
+          Drop us a note about your move and we'll get back to you within a couple of days.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <form class="form"
+            action="mailto:hello@yourexpatpartner.us"
+            method="POST"
+            enctype="text/plain">
+        <div>
+          <label for="name">Your name</label>
+          <input id="name" name="name" type="text" required>
+        </div>
+        <div>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required>
+        </div>
+        <div>
+          <label for="when">When are you moving?</label>
+          <input id="when" name="when" type="text" placeholder="e.g. August 2026">
+        </div>
+        <div>
+          <label for="message">Tell us about your move</label>
+          <textarea id="message" name="message" required></textarea>
+        </div>
+        <div>
+          <button class="btn btn--primary" type="submit">Send message</button>
+        </div>
+        <p style="font-size:var(--fs-sm);color:var(--color-text-muted);margin-top:0.5rem">
+          Or email us directly at
+          <a href="mailto:hello@yourexpatpartner.us">hello@yourexpatpartner.us</a>.
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+  <script src="js/main.js"></script>
+</body>
+</html>

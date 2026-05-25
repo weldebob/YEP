@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Family arriving in a new home illustration">
+  <rect width="800" height="600" fill="#f0ebe3"/>
+  <!-- house -->
+  <polygon points="400,140 560,300 240,300" fill="#e07856"/>
+  <rect x="260" y="300" width="280" height="200" fill="#fbf8f4" stroke="#1f5f6b" stroke-width="6"/>
+  <rect x="370" y="370" width="60"  height="130" fill="#1f5f6b"/>
+  <rect x="290" y="340" width="50"  height="50"  fill="#3a8a98"/>
+  <rect x="460" y="340" width="50"  height="50"  fill="#3a8a98"/>
+  <!-- family figures -->
+  <g fill="#143f47">
+    <circle cx="170" cy="430" r="22"/>
+    <rect x="155" y="455" width="30" height="60" rx="6"/>
+    <circle cx="620" cy="430" r="22"/>
+    <rect x="605" y="455" width="30" height="60" rx="6"/>
+    <circle cx="125" cy="460" r="14"/>
+    <rect x="115" y="478" width="20" height="40" rx="4"/>
+  </g>
+  <!-- ground -->
+  <rect x="0" y="515" width="800" height="85" fill="#1f5f6b"/>
+</svg>

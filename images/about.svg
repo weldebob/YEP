@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Welcoming coaching illustration">
+  <rect width="800" height="600" fill="#f0ebe3"/>
+  <circle cx="400" cy="320" r="200" fill="#1f5f6b" opacity="0.12"/>
+  <circle cx="400" cy="320" r="140" fill="#1f5f6b" opacity="0.18"/>
+  <!-- handshake / connection -->
+  <g stroke="#1f5f6b" stroke-width="14" stroke-linecap="round" fill="none">
+    <path d="M 220 320 Q 320 220 400 320"/>
+    <path d="M 580 320 Q 480 420 400 320"/>
+  </g>
+  <circle cx="220" cy="320" r="32" fill="#e07856"/>
+  <circle cx="580" cy="320" r="32" fill="#e07856"/>
+  <circle cx="400" cy="320" r="24" fill="#143f47"/>
+</svg>
