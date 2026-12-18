@@ -103,7 +103,7 @@ These apply to both Atlanta and the Netherlands.
 
 - [approved] "We got some great help from Your Expat Partner with finding a school and a home, which made our relocation very smooth." (Relocated family, Atlanta)
 - [held] KLM, as a client. Waiting for KLM's okay to be named.
-- [held] OMP (omp.com; the owner wrote "OPM" with an omp.com link), as a client. Waiting for the client's okay.
+- [held] OMP (omp.com), as a client. Waiting for the client's okay.
 - [held] Ortec, as a client. Waiting for the client's okay.
 - [open] More client names: the owner will send more later.
 
