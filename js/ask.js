@@ -72,13 +72,23 @@
         const data = await r.json();
         wait.textContent = data.answer;
         history.push({ role: "assistant", content: data.answer });
+        if (Array.isArray(data.links) && data.links.length) {
+          const row = el("div", "ask__links");
+          data.links.forEach((l) => {
+            if (typeof l.url !== "string" || !l.url.startsWith("/")) return;
+            const a = el("a", "ask__link", l.label + " →");
+            a.href = l.url;
+            row.append(a);
+          });
+          wait.append(row);
+        }
         if (data.price_request) {
           const a = el("a", "btn btn--outline ask__mail", "Send these answers by email");
           a.href = "mailto:" + data.contact_email +
             "?subject=" + encodeURIComponent(data.price_request.subject) +
             "&body=" + encodeURIComponent(data.price_request.body);
           wait.append(el("br"), a);
-        } else if (data.known === false) {
+        } else if (data.known === false && !(data.links || []).length) {
           const a = el("a", "ask__contact", "Go to the contact page");
           a.href = "contact.html";
           wait.append(el("br"), a);

@@ -17,6 +17,7 @@ export default async function handler(req, res) {
     return res.status(status).json({
       answer: `Sorry, I can't answer right now. Please use ${contactUrl()} or write to ${SITE.contactEmail}.`,
       known: false,
+      links: [],
       price_request: null,
       ...extra,
     });

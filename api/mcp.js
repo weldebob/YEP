@@ -23,6 +23,13 @@ const TOOLS = [
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
+    name: "get_pages",
+    title: `${SITE.name}: pages to read more`,
+    description: `Pages on the ${SITE.name} website, each with what it covers, so you can point the person to the right one.`,
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
     name: "get_contact",
     title: `${SITE.name}: how to get in touch`,
     description: `How to contact ${SITE.name}. This server cannot send messages or book anything; the person contacts them directly.`,
@@ -40,6 +47,9 @@ function callTool(name, args = {}) {
       if (hits.length) facts = hits;
     }
     return factsAsText(facts) + `\n\nAnything not listed: say you don't know and point to ${contactUrl()}.`;
+  }
+  if (name === "get_pages") {
+    return SITE.pages.map((p) => `- ${p.label}: ${SITE.baseUrl}${p.path} (${p.about})`).join("\n");
   }
   if (name === "get_contact") {
     return `Email: ${SITE.contactEmail}\nContact page: ${contactUrl()}\nNo phone number is published. YEP replies within a couple of days.`;
