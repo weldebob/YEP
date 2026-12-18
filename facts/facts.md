@@ -9,10 +9,11 @@ Each fact carries a status:
 - `approved`: the owner has said yes; the answering service may use it.
 - `draft`: proposed; waits for the owner's yes.
 - `open`: a question for the owner; nothing is said about it until answered.
+- `held`: the owner wants it in, but it waits on someone else's okay (for example a client agreeing to be named). Kept in the file, never served.
 
 Only `approved` facts are served.
 
-Owner answers received 17 Dec 2026 (relayed by Bob through Bobbin).
+Owner answers received 17 and 18 Dec 2026 (relayed by Bob through Bobbin).
 
 ---
 
@@ -64,17 +65,15 @@ These apply to both Atlanta and the Netherlands.
 - [approved] YEP works with HR and mobility teams to provide destination services for relocating employees and their families.
 - [approved] Employer services: destination orientation, home search and tours, school search, settling-in services, spouse and partner support, and an ongoing point of contact.
 
-### Proposed additions for the Netherlands
+### Extra help in the Netherlands
 
-The owner is open to additions. These are suggestions only and are not served until she says yes.
-
-- [draft] Registering with the municipality on arrival (BRP) and getting a citizen service number (BSN).
-- [draft] Setting up DigiD, the Dutch government login.
-- [draft] Registering with a family doctor (huisarts), and choosing the mandatory Dutch basic health insurance.
-- [draft] Getting around: bikes, public transport cards, and exchanging a driving licence.
-- [draft] Pointing to specialists for the expat tax arrangement and immigration paperwork (YEP coordinates; it does not give tax or legal advice).
-- [draft] Dutch lessons and the local expat and international communities.
-- [draft] For diplomatic and international-organisation families in The Hague: help alongside the employer's own relocation office.
+- [approved] Registering with the municipality on arrival (BRP) and getting a citizen service number (BSN).
+- [approved] Setting up DigiD, the Dutch government login.
+- [approved] Registering with a family doctor (huisarts), and choosing the mandatory Dutch basic health insurance.
+- [approved] Getting around: bikes, public transport cards, and exchanging a driving licence.
+- [approved] Pointing to specialists for the expat tax arrangement and immigration paperwork (YEP coordinates; it does not give tax or legal advice).
+- [approved] Dutch lessons and the local expat and international communities.
+- [approved] For diplomatic and international-organisation families in The Hague: help alongside the employer's own relocation office.
 
 ## 4. How it works and how to start
 
@@ -87,7 +86,7 @@ The owner is open to additions. These are suggestions only and are not served un
 ### Pricing
 
 - [approved] Pricing depends on the situation. YEP sends a budget estimate by email after a few questions.
-- [draft] How the assistant handles a price question. It can't send email itself, so it asks these questions, then offers a contact link with the answers already filled in; the visitor presses Send:
+- [approved] How the assistant handles a price question. It can't send email itself, so it asks these questions, then offers a contact link with the answers already filled in; the visitor presses Send:
   1. Where are you moving: Atlanta area, the Netherlands, or from the Netherlands to the US?
   2. When are you moving?
   3. Who is moving (adults, children and their ages)?
@@ -103,10 +102,12 @@ The owner is open to additions. These are suggestions only and are not served un
 ## 6. Clients and quotes
 
 - [approved] "We got some great help from Your Expat Partner with finding a school and a home, which made our relocation very smooth." (Relocated family, Atlanta)
-- [draft] KLM, named as a happy client. The owner suggested it.
-- [open] Which other clients may be named, and has each agreed to being named?
+- [held] KLM, as a client. Waiting for KLM's okay to be named.
+- [held] OMP (omp.com; the owner wrote "OPM" with an omp.com link), as a client. Waiting for the client's okay.
+- [held] Ortec, as a client. Waiting for the client's okay.
+- [open] More client names: the owner will send more later.
 
 ## 7. What the assistant never does
 
 - [approved] It only answers questions. It never books, schedules, sends email or takes payment. (Set by Bob in the rebuild brief.)
-- [draft] It never gives legal, tax, immigration or medical advice; it points to the contact page instead.
+- [approved] It never gives legal, tax, immigration or medical advice; it points to the contact page instead.
