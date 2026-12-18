@@ -76,39 +76,56 @@ const OPTIONS = {
     el.hidden = false;
     el.append(h("span", { class: "gtk__label", text: "Good to know" }), h("p", { text: g.note.text }));
     if (g.note.link) el.append(h("a", { href: g.note.link.url.replace(/^\//, ""), text: g.note.link.label + " →" }));
+    if (step === "destination" && state.slots.destination === "nl" && !state.slots.employer) el.append(cityPicker());
+  }
+  // "Know where yet?" lives inside the Good to know card after they answer the Netherlands.
+  function cityPicker() {
+    const s = state.slots;
+    const wrap = h("div", { class: "gtk__more" });
+    const draw = () => {
+      const bub = document.querySelector(".bubble");
+      if (bub) bub.textContent = saidWhere();
+      wrap.replaceChildren(
+        h("p", { class: "qgroup__label", text: "Know where yet? (optional)" }),
+        h("div", { class: "pills pills--small" }, Object.entries(OPTIONS.cities).map(([k, v]) =>
+          choiceButton(k === "elsewhere" ? "Somewhere else" : v, s.city === k, () => { s.city = s.city === k ? null : k; save(); draw(); }))),
+        s.city === "the-hague" ? h("p", { class: "gtk__line", text: "In The Hague region, people moving there for a government role are a first focus for us." }) : null);
+    };
+    draw();
+    return wrap;
   }
   function choiceButton(label, selected, onclick) {
     return h("button", { type: "button", class: "pill" + (selected ? " is-selected" : ""), "aria-pressed": selected ? "true" : "false", onclick, text: label });
   }
-  function screen({ n, title, body, step, next, back }) {
+  function bubble(text) {
+    return text ? h("div", { class: "bubble-row" }, h("span", { class: "bubble", text })) : null;
+  }
+  // multi: show a Continue button (multi-choice); single-choice answers advance on tap.
+  function screen({ n, title, body, step, said, next, back, multi, cont = "Continue" }) {
     return h("div", { class: "container qscreen" },
-      h("div", { class: "qscreen__top" }, progress(n), h("a", { href: "#result", class: "qscreen__skip", text: "Skip to my page" })),
-      answeredChips(),
+      h("div", { class: "qscreen__top" },
+        h("div", { class: "qscreen__left" }, h("a", { href: back, class: "qscreen__back", text: "← Back" }), progress(n)),
+        h("a", { href: "#result", class: "qscreen__skip", text: "Skip to my page" })),
+      bubble(said),
       gtkCard(step),
       h("p", { class: "qscreen__count", text: `Question ${n} of 4` }),
       h("h1", { text: title }),
       body,
-      h("div", { class: "qbar" },
-        h("a", { href: back, class: "qbar__back", text: "Back" }),
-        h("a", { href: next, class: "btn btn--primary qbar__next", text: "Next" })));
+      multi ? h("a", { href: next, class: "btn btn--primary qscreen__continue", text: cont }) : null,
+      h("a", { href: next, class: "qscreen__skipq", text: "Skip this question" }));
   }
 
   // ---------- Screens ----------
   function when() {
     const s = state.slots;
-    const body = h("div", { class: "qbody" });
-    const draw = () => {
-      body.replaceChildren(
-        s.destination === "nl" ? h("div", { class: "qgroup" },
-          h("p", { class: "qgroup__label", text: "Where in the Netherlands? (optional)" }),
-          h("div", { class: "pills" }, Object.entries(OPTIONS.cities).map(([k, v]) =>
-            choiceButton(v, s.city === k, () => { s.city = s.city === k ? null : k; save(); draw(); })))) : null,
-        h("div", { class: "pills" }, Object.entries(OPTIONS.timings).map(([k, v]) =>
-          choiceButton(v, s.timing === k, () => { s.timing = s.timing === k ? null : k; save(); draw(); }))));
-    };
-    draw();
-    return screen({ n: 2, title: "When are you moving?", body, step: "destination", next: "#who", back: "index.html" });
+    const body = h("div", { class: "pills pills--grid" }, Object.entries(OPTIONS.timings).map(([k, v]) =>
+      choiceButton(v, s.timing === k, () => { s.timing = k; save(); location.hash = "#who"; })));
+    return screen({ n: 2, title: "When are you moving?", body, step: "destination", said: saidWhere(), next: "#who", back: "index.html" });
   }
+  const saidWhere = () => state.slots.destination
+    ? (state.slots.city ? `${OPTIONS.destinations[state.slots.destination]}, ${OPTIONS.cities[state.slots.city]}` : OPTIONS.destinations[state.slots.destination]) : "";
+  const saidWho = () => state.slots.who.length
+    ? state.slots.who.map((w) => OPTIONS.who[w]).join(", ") + (state.slots.kids_ages ? ` (${state.slots.kids_ages})` : "") : "";
 
   function who() {
     const s = state.slots;
@@ -127,7 +144,7 @@ const OPTIONS = {
         ages);
     };
     draw();
-    return screen({ n: 3, title: "Who's coming along?", body, step: "timing", next: "#mind", back: "#when" });
+    return screen({ n: 3, title: "Who's coming along?", body, step: "timing", said: state.slots.timing ? OPTIONS.timings[state.slots.timing] : "", next: "#mind", back: "#when", multi: true });
   }
 
   function mind() {
@@ -147,9 +164,7 @@ const OPTIONS = {
             oninput: (e) => { s.note = e.target.value; save(); } }, s.note || "")));
     };
     draw();
-    const sc = screen({ n: 4, title: "What's on your mind most?", body, step: "who", next: "#result", back: "#who" });
-    sc.querySelector(".qbar__next").textContent = "Show my page";
-    return sc;
+    return screen({ n: 4, title: "What's on your mind most?", body, step: "who", said: saidWho(), next: "#result", back: "#who", multi: true, cont: "Show my page" });
   }
 
   function employer() {
@@ -287,6 +302,7 @@ const OPTIONS = {
     if (hash === "mind" && state.slots.who.length) fetchGoodToKnow("who");
     const view = { when, who, mind, employer, result }[hash] || (state.slots.destination ? when : null);
     if (!view) { location.replace("index.html"); return; }
+    document.body.classList.toggle("is-answering", ["when", "who", "mind", "employer"].includes(location.hash.slice(1)) || view === when);
     root.replaceChildren(view());
     window.scrollTo(0, 0);
     const h1 = root.querySelector("h1");
