@@ -47,7 +47,7 @@ function renderFooter() {
           <div>
             <div class="site-logo" style="color:#fff">Your Expat <span>Partner</span></div>
             <p style="margin-top:0.5rem;color:rgba(251,248,244,0.75)">
-              Helping expatriates and their families land smoothly in the greater Atlanta area.
+              Helping expatriates and their families land smoothly in the greater Atlanta area and the Netherlands.
             </p>
           </div>
           <div>
@@ -61,6 +61,7 @@ function renderFooter() {
             <ul>
               <li><a href="mailto:info@yourexpatpartner.com">info@yourexpatpartner.com</a></li>
               <li>Atlanta, Georgia, USA</li>
+              <li>Amsterdam · The Hague · Rotterdam · Utrecht</li>
             </ul>
           </div>
         </div>
