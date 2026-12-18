@@ -7,69 +7,104 @@ If a question isn't covered by an **approved** fact below, the answer is
 Each fact carries a status:
 
 - `approved`: the owner has said yes; the answering service may use it.
-- `draft`: taken from the current site; waits for the owner's yes.
+- `draft`: proposed; waits for the owner's yes.
 - `open`: a question for the owner; nothing is said about it until answered.
 
-Only `approved` facts are served. Everything below starts as `draft` or `open`.
+Only `approved` facts are served.
+
+Owner answers received 17 Dec 2026 (relayed by Bob through Bobbin).
 
 ---
 
 ## 1. Who we are
 
-- [draft] Your Expat Partner (YEP) gives personal, in-person relocation coaching to expatriates and their families.
-- [draft] The business started from the owner's own experience of moving abroad with a family and settling in Atlanta.
-- [draft] Legal name shown on the site: Your Expat Partner LLC.
-- [open] The site says "we've helped dozens of families settle into Atlanta". Is that still accurate and fine to repeat?
-- [open] The site says "Trusted by employers". Keep it?
+- [approved] Your Expat Partner (YEP) gives personal, in-person relocation coaching to expatriates and their families.
+- [approved] The business started from the owner's own experience of moving abroad with a family and settling in Atlanta.
+- [approved] Legal name shown on the site: Your Expat Partner LLC.
+- [approved] YEP has helped dozens of families settle into the Atlanta area.
+- [approved] Trusted by employers.
+- [approved] Coaching is offered in English, Dutch and French.
 
 ## 2. Where we help
 
-- [draft] The greater Atlanta area, Georgia, USA.
-- [draft] The Netherlands: helping expats who move to the Netherlands settle in.
-- [open] Netherlands: which cities or region? (For example Amsterdam, The Hague, Rotterdam, Utrecht, Eindhoven, or the whole country.)
-- [open] Netherlands: in person, remote, or both?
-- [open] Netherlands: the same services as Atlanta, or a different list? (Section 3 is Atlanta-only until this is answered.)
-- [open] Netherlands: who is it for? Any expat moving in, people moving from the US, or both? And is moving from the Netherlands to the US (the reverse direction) its own service?
-- [open] Languages the coaching is offered in.
+### Greater Atlanta area, Georgia, USA
 
-## 3. Services (Atlanta)
+- [approved] YEP helps expatriates and their families relocating to the greater Atlanta area.
+
+### The Netherlands
+
+- [approved] YEP helps expatriates and their families settle in the Netherlands.
+- [approved] The focus is the Amsterdam, The Hague, Rotterdam and Utrecht region, but YEP can serve the whole country.
+- [approved] It is mostly an in-person service; the intake and some coordination can happen remotely.
+- [approved] Anyone moving to the Netherlands can use it. The main focus is people moving from the US and from Asia.
+- [approved] In The Hague region, a first focus is people moving there for a government role.
+- [approved] The Netherlands offers the same services as Atlanta (section 3).
+
+### Netherlands to the US
+
+- [approved] YEP also helps people move from the Netherlands to the United States.
+
+## 3. Services
+
+These apply to both Atlanta and the Netherlands.
 
 ### For families
 
-- [draft] Pre-arrival planning: what to bring and leave behind, a pre-arrival checklist, paperwork and insurance.
-- [draft] Social Security and paperwork; wills and insurance.
-- [draft] Where to live: city versus suburbs, renting versus buying, neighborhood tours, rental agreements, utilities and home insurance.
-- [draft] Schools: public, private and international options, with help on applications, tours and registration.
-- [draft] Healthcare: health insurance, finding doctors and dentists, understanding the US system.
-- [draft] Banking and credit: opening accounts, building a US credit history, taxes.
-- [draft] Settling in and spouse support: social networks and community, and employment guidance for partners when the time is right.
-- [draft] Support continues after move-in day.
+- [approved] Pre-arrival planning: what to bring and leave behind, a pre-arrival checklist, paperwork and insurance.
+- [approved] Official paperwork (in the US, for example Social Security); wills and insurance.
+- [approved] Where to live: city versus suburbs, renting versus buying, neighborhood tours, rental agreements, utilities and home insurance.
+- [approved] Schools: public, private and international options, with help on applications, tours and registration.
+- [approved] Healthcare: health insurance, finding doctors and dentists, understanding the local system.
+- [approved] Banking and credit: opening accounts, building a local credit history, taxes.
+- [approved] Settling in and spouse support: social networks and community, and employment guidance for partners when the time is right.
+- [approved] Support continues after move-in day.
 
 ### For employers
 
-- [draft] YEP works with HR and mobility teams to provide destination services for relocating employees and their families.
-- [draft] Employer services: destination orientation, home search and tours, school search, settling-in services, spouse and partner support, and an ongoing point of contact.
+- [approved] YEP works with HR and mobility teams to provide destination services for relocating employees and their families.
+- [approved] Employer services: destination orientation, home search and tours, school search, settling-in services, spouse and partner support, and an ongoing point of contact.
+
+### Proposed additions for the Netherlands
+
+The owner is open to additions. These are suggestions only and are not served until she says yes.
+
+- [draft] Registering with the municipality on arrival (BRP) and getting a citizen service number (BSN).
+- [draft] Setting up DigiD, the Dutch government login.
+- [draft] Registering with a family doctor (huisarts), and choosing the mandatory Dutch basic health insurance.
+- [draft] Getting around: bikes, public transport cards, and exchanging a driving licence.
+- [draft] Pointing to specialists for the expat tax arrangement and immigration paperwork (YEP coordinates; it does not give tax or legal advice).
+- [draft] Dutch lessons and the local expat and international communities.
+- [draft] For diplomatic and international-organisation families in The Hague: help alongside the employer's own relocation office.
 
 ## 4. How it works and how to start
 
-- [draft] Step 1, Listen: a first conversation about the family, the timeline and what matters most. No commitment.
-- [draft] Step 2, Plan: a plan covering paperwork, housing, schools, healthcare and day-one details.
-- [draft] Step 3, Support: in-person coaching through arrival, settling in and the first months.
-- [draft] To start: send a note through the contact page with your name, email, when you're moving and a little about your move.
-- [draft] YEP replies within a couple of days.
-- [open] Prices or packages: may the assistant say anything (for example "pricing depends on your situation; ask us"), or nothing at all?
+- [approved] Step 1, Listen: a first conversation about the family, the timeline and what matters most. No commitment.
+- [approved] Step 2, Plan: a plan covering paperwork, housing, schools, healthcare and day-one details.
+- [approved] Step 3, Support: in-person coaching through arrival, settling in and the first months.
+- [approved] To start: send a note through the contact page with your name, email, when you're moving and a little about your move.
+- [approved] YEP replies within a couple of days.
+
+### Pricing
+
+- [approved] Pricing depends on the situation. YEP sends a budget estimate by email after a few questions.
+- [draft] How the assistant handles a price question. It can't send email itself, so it asks these questions, then offers a contact link with the answers already filled in; the visitor presses Send:
+  1. Where are you moving: Atlanta area, the Netherlands, or from the Netherlands to the US?
+  2. When are you moving?
+  3. Who is moving (adults, children and their ages)?
+  4. Which help do you need most: housing, schools, healthcare, paperwork, settling in?
+  5. Is your employer arranging or paying for relocation support?
 
 ## 5. Contact
 
-- [open] Contact email. The live site shows info@yourexpatpartner.com; the repo uses hello@yourexpatpartner.us. Which one is right?
-- [draft] Contact page: /contact.html
-- [open] Phone number, if any, to publish.
+- [approved] Email: info@yourexpatpartner.com
+- [approved] Contact page: /contact.html
+- [approved] No phone number is published.
 
-## 6. Client quotes
+## 6. Clients and quotes
 
-Each quote is shown only once the owner approves it.
-
-- [open] "We got some great help from Your Expat Partner with finding a school and a home, which made our relocation very smooth." (Relocated family, Atlanta). Keep it?
+- [approved] "We got some great help from Your Expat Partner with finding a school and a home, which made our relocation very smooth." (Relocated family, Atlanta)
+- [draft] KLM, named as a happy client. The owner suggested it.
+- [open] Which other clients may be named, and has each agreed to being named?
 
 ## 7. What the assistant never does
 

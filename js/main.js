@@ -59,7 +59,7 @@ function renderFooter() {
           <div>
             <h4>Contact</h4>
             <ul>
-              <li><a href="mailto:hello@yourexpatpartner.us">hello@yourexpatpartner.us</a></li>
+              <li><a href="mailto:info@yourexpatpartner.com">info@yourexpatpartner.com</a></li>
               <li>Atlanta, Georgia, USA</li>
             </ul>
           </div>
