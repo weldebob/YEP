@@ -1,0 +1,298 @@
+/* The move questions (concept D1): where → when → who → what's on your mind → Your adventure.
+   Plus the path for employers. Answers stay in this browser tab (sessionStorage) and are sent to
+   /api/move only to write the Good to know notes and the page. Nothing is saved on the server. */
+
+/* OPTIONS: must match MOVE in lib/site.js (a test checks) */
+const OPTIONS = {
+  "destinations": { "nl": "The Netherlands", "atlanta": "The Atlanta area", "nl-us": "From the Netherlands to the US", "unsure": "Not sure yet" },
+  "cities": { "amsterdam": "Amsterdam", "the-hague": "The Hague", "rotterdam": "Rotterdam", "utrecht": "Utrecht", "elsewhere": "Elsewhere in the Netherlands" },
+  "timings": { "soon": "In the next 3 months", "3-6": "In 3 to 6 months", "later": "Later than that", "here": "We've already arrived" },
+  "who": { "me": "Just me", "partner": "My partner", "kids": "Kids" },
+  "needs": { "housing": "A home", "schools": "Schools", "healthcare": "Healthcare", "paperwork": "Paperwork", "banking": "Banking", "settling": "Settling in", "prearrival": "Before we arrive" },
+  "employerCounts": { "one": "One", "few": "A few this year", "ongoing": "Ongoing" },
+  "employerServices": { "orientation": "Destination orientation", "home": "Home search and tours", "school": "School search", "settling": "Settling-in services", "spouse": "Spouse and partner support", "contact": "An ongoing point of contact" }
+};
+/* END OPTIONS */
+
+(() => {
+  const { h } = YEP;
+  const KEY = "yep-move";
+  const root = document.getElementById("move");
+  const state = load();
+
+  function load() {
+    try { return JSON.parse(sessionStorage.getItem(KEY)) || fresh(); } catch { return fresh(); }
+  }
+  function fresh() { return { slots: { who: [], needs: [] }, gtk: {}, page: null, pageFor: "" }; }
+  function save() { sessionStorage.setItem(KEY, JSON.stringify(state)); }
+  const sig = (o) => JSON.stringify(o);
+
+  // ---------- Talking to /api/move ----------
+  const pending = {};
+  function fetchGoodToKnow(step) {
+    const key = step + ":" + sig(state.slots);
+    if (state.gtk[step]?.key === key) return;
+    state.gtk[step] = { key, loading: true };
+    save();
+    document.querySelectorAll(`[data-gtk="${step}"]`).forEach((el) => fillGtk(el, step));
+    pending[step] = fetch("api/move", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slots: state.slots, step }),
+    }).then((r) => r.json()).then((d) => d.good_to_know).catch(() => null).then((note) => {
+      if (state.gtk[step]?.key !== key) return;
+      state.gtk[step] = { key, note };
+      save();
+      document.querySelectorAll(`[data-gtk="${step}"]`).forEach((el) => fillGtk(el, step));
+    });
+  }
+
+  // ---------- Pieces ----------
+  function progress(n, total = 4) {
+    return h("div", { class: "progress", "aria-label": `Question ${n} of ${total}` },
+      Array.from({ length: total }, (_, i) => h("span", { class: i + 1 < n ? "is-done" : i + 1 === n ? "is-current" : "" })));
+  }
+  function answeredChips() {
+    const s = state.slots, out = [];
+    if (s.destination) out.push(s.city ? OPTIONS.cities[s.city] : OPTIONS.destinations[s.destination]);
+    if (s.timing) out.push(OPTIONS.timings[s.timing]);
+    if (s.who.length) out.push(s.who.map((w) => OPTIONS.who[w]).join(", ") + (s.kids_ages ? ` (${s.kids_ages})` : ""));
+    return out.length ? h("div", { class: "answered" }, out.map((t) => h("span", { text: t }))) : null;
+  }
+  function gtkCard(step) {
+    const el = h("div", { class: "gtk", "data-gtk": step });
+    fillGtk(el, step);
+    return el;
+  }
+  function fillGtk(el, step) {
+    const g = state.gtk[step];
+    el.replaceChildren();
+    if (g?.loading) {
+      el.classList.add("is-loading");
+      el.append(h("span", { class: "gtk__label", text: "Good to know" }), h("span", { class: "skeleton" }), h("span", { class: "skeleton skeleton--short" }));
+      return;
+    }
+    el.classList.remove("is-loading");
+    if (!g?.note?.text) { el.hidden = true; return; }
+    el.hidden = false;
+    el.append(h("span", { class: "gtk__label", text: "Good to know" }), h("p", { text: g.note.text }));
+    if (g.note.link) el.append(h("a", { href: g.note.link.url.replace(/^\//, ""), text: g.note.link.label + " →" }));
+  }
+  function choiceButton(label, selected, onclick) {
+    return h("button", { type: "button", class: "pill" + (selected ? " is-selected" : ""), "aria-pressed": selected ? "true" : "false", onclick, text: label });
+  }
+  function screen({ n, title, body, step, next, back }) {
+    return h("div", { class: "container qscreen" },
+      h("div", { class: "qscreen__top" }, progress(n), h("a", { href: "#result", class: "qscreen__skip", text: "Skip to my page" })),
+      answeredChips(),
+      gtkCard(step),
+      h("p", { class: "qscreen__count", text: `Question ${n} of 4` }),
+      h("h1", { text: title }),
+      body,
+      h("div", { class: "qbar" },
+        h("a", { href: back, class: "qbar__back", text: "Back" }),
+        h("a", { href: next, class: "btn btn--primary qbar__next", text: "Next" })));
+  }
+
+  // ---------- Screens ----------
+  function when() {
+    const s = state.slots;
+    const body = h("div", { class: "qbody" });
+    const draw = () => {
+      body.replaceChildren(
+        s.destination === "nl" ? h("div", { class: "qgroup" },
+          h("p", { class: "qgroup__label", text: "Where in the Netherlands? (optional)" }),
+          h("div", { class: "pills" }, Object.entries(OPTIONS.cities).map(([k, v]) =>
+            choiceButton(v, s.city === k, () => { s.city = s.city === k ? null : k; save(); draw(); })))) : null,
+        h("div", { class: "pills" }, Object.entries(OPTIONS.timings).map(([k, v]) =>
+          choiceButton(v, s.timing === k, () => { s.timing = s.timing === k ? null : k; save(); draw(); }))));
+    };
+    draw();
+    return screen({ n: 2, title: "When are you moving?", body, step: "destination", next: "#who", back: "index.html" });
+  }
+
+  function who() {
+    const s = state.slots;
+    const body = h("div", { class: "qbody" });
+    const draw = () => {
+      const ages = s.who.includes("kids") ? h("div", { class: "qgroup" },
+        h("label", { for: "ages", class: "qgroup__label", text: "Kids' ages (helps with schools)" }),
+        h("input", { id: "ages", type: "text", class: "qinput", value: s.kids_ages || "", maxlength: "40", placeholder: "For example 8 and 11",
+          oninput: (e) => { s.kids_ages = e.target.value; save(); } })) : null;
+      body.replaceChildren(
+        h("div", { class: "pills" }, Object.entries(OPTIONS.who).map(([k, v]) =>
+          choiceButton(v, s.who.includes(k), () => {
+            s.who = s.who.includes(k) ? s.who.filter((x) => x !== k) : k === "me" ? ["me"] : [...s.who.filter((x) => x !== "me"), k];
+            save(); draw();
+          }))),
+        ages);
+    };
+    draw();
+    return screen({ n: 3, title: "Who's coming along?", body, step: "timing", next: "#mind", back: "#when" });
+  }
+
+  function mind() {
+    const s = state.slots;
+    const body = h("div", { class: "qbody" });
+    const draw = () => {
+      body.replaceChildren(
+        h("p", { class: "qgroup__label", text: "Pick as many as you like" }),
+        h("div", { class: "pills" }, Object.entries(OPTIONS.needs).map(([k, v]) =>
+          choiceButton(v, s.needs.includes(k), () => {
+            s.needs = s.needs.includes(k) ? s.needs.filter((x) => x !== k) : [...s.needs, k];
+            save(); draw();
+          }))),
+        h("div", { class: "qgroup" },
+          h("label", { for: "note", class: "qgroup__label", text: "Anything else on your mind? (optional)" }),
+          h("textarea", { id: "note", class: "qinput qinput--area", maxlength: "300", rows: "3",
+            oninput: (e) => { s.note = e.target.value; save(); } }, s.note || "")));
+    };
+    draw();
+    const sc = screen({ n: 4, title: "What's on your mind most?", body, step: "who", next: "#result", back: "#who" });
+    sc.querySelector(".qbar__next").textContent = "Show my page";
+    return sc;
+  }
+
+  function employer() {
+    const s = state.slots;
+    s.employer = s.employer || { count: null, services: [] };
+    const form = h("div", { class: "qcard emp" });
+    const draw = () => {
+      form.replaceChildren(
+        h("fieldset", {}, h("legend", { text: "1. Where are your people moving?" }),
+          h("div", { class: "pills" }, ["nl", "atlanta", "nl-us"].map((k) =>
+            choiceButton(OPTIONS.destinations[k], s.destination === k, () => { s.destination = k; s.city = null; save(); fetchGoodToKnow("employer"); draw(); })))),
+        h("fieldset", {}, h("legend", { text: "2. How many people or families, roughly?" }),
+          h("div", { class: "pills" }, Object.entries(OPTIONS.employerCounts).map(([k, v]) =>
+            choiceButton(v, s.employer.count === k, () => { s.employer.count = k; save(); draw(); })))),
+        h("fieldset", {}, h("legend", { text: "3. What should we take on?" }),
+          h("div", { class: "checks" }, Object.entries(OPTIONS.employerServices).map(([k, v]) =>
+            h("label", {}, h("input", { type: "checkbox", checked: s.employer.services.includes(k), onchange: (e) => {
+              s.employer.services = e.target.checked ? [...s.employer.services, k] : s.employer.services.filter((x) => x !== k);
+              save();
+            } }), v)))),
+        h("a", { href: "#result", class: "btn btn--primary emp__go", text: "Show what this would cover" }));
+    };
+    draw();
+    const aside = h("aside", { class: "welcome__aside emp__aside" },
+      gtkCard("employer"),
+      h("div", { class: "promise" }, h("span", { class: "promise__label", text: "In person" }),
+        h("span", { text: "Mostly on the ground with your people, in English, Dutch or French. The intake can be remote." })),
+      h("p", { class: "welcome__small", text: "Trusted by employers." }));
+    return h("div", { class: "container welcome__grid emp-page" },
+      h("section", { class: "welcome__main" },
+        h("a", { href: "index.html", class: "qbar__back", text: "← Back" }),
+        h("p", { class: "eyebrow", text: "For HR and mobility teams" }),
+        h("h1", { text: "Moving people is easier with someone on the ground." }),
+        h("p", { class: "lead", text: "We provide destination services for your relocating employees and their families. Three questions, and we'll show you what that would cover." }),
+        form),
+      aside);
+  }
+
+  function result() {
+    const key = sig(state.slots);
+    const wrap = h("div", { class: "adventure" });
+    if (state.page && state.pageFor === key) {
+      wrap.append(...adventure(state.page));
+      return wrap;
+    }
+    wrap.append(h("section", { class: "adv-hero" }, h("div", { class: "container" },
+      h("p", { class: "eyebrow", text: "Your adventure" }),
+      h("h1", { text: "Putting your page together…" }),
+      h("span", { class: "skeleton skeleton--light" }))));
+    fetch("api/move", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slots: state.slots }) })
+      .then((r) => r.json())
+      .then((page) => { state.page = page; state.pageFor = key; save(); wrap.replaceChildren(...adventure(page)); })
+      .catch(() => wrap.replaceChildren(h("div", { class: "container section" },
+        h("h1", { text: "Sorry, we couldn't make your page just now." }),
+        h("p", {}, "Please ", h("a", { href: "services.html", text: "browse our services" }), " or ", h("a", { href: "contact.html", text: "get in touch" }), "."))));
+    return wrap;
+  }
+
+  function adventure(p) {
+    const s = state.slots;
+    const extrasTitle = s.employer ? "Good to know" : {
+      nl: "Things families moving to the Netherlands also need",
+      atlanta: "Where we help",
+      "nl-us": "Heading the other way",
+    }[s.destination] || "Where we help";
+    const mailto = YEP.mailto(p.price_request);
+    return [
+      h("section", { class: "adv-hero" }, h("div", { class: "container adv-hero__inner" },
+        h("div", {},
+          h("p", { class: "eyebrow", text: "Your adventure" }),
+          h("h1", { text: p.headline }),
+          p.intro ? h("p", { class: "adv-hero__intro", text: p.intro }) : null),
+        h("a", { href: s.employer ? "#employer" : "#when", class: "adv-hero__change", text: "Change my answers" }))),
+      h("div", { class: "container adv-grid" },
+        h("div", { class: "adv-main" },
+          h("h2", { class: "label", text: s.employer ? "What we'd take on" : "What's on your mind" }),
+          s.employer && s.employer.services.length ? h("ul", { class: "checklist" }, s.employer.services.map((k) => h("li", { text: OPTIONS.employerServices[k] }))) : null,
+          p.cards.map((c) => YEP.snippetCard(c, { big: true })),
+          p.extras.length ? h("h2", { class: "label", text: extrasTitle }) : null,
+          p.extras.length ? h("div", { class: "snip-grid" }, p.extras.map((c) => YEP.snippetCard(c))) : null,
+          p.follow_ups?.length ? h("div", { class: "followups" },
+            h("h2", { class: "label", text: "People also ask next" }),
+            h("div", { class: "pills" }, p.follow_ups.map((q) => h("a", { class: "pill", href: "ask.html#q=" + encodeURIComponent(q), text: q })))) : null,
+          askForm()),
+        h("aside", { class: "adv-aside" },
+          h("div", { class: "panel" },
+            h("h2", { class: "label", text: "How it would go" }),
+            h("ol", { class: "steps" },
+              h("li", {}, h("strong", { text: "1. Listen" }), h("span", { text: "A first conversation about your family, your timeline and what matters most. No commitment." })),
+              h("li", {}, h("strong", { text: "2. Plan" }), h("span", { text: "A plan covering paperwork, housing, schools, healthcare and day-one details." })),
+              h("li", {}, h("strong", { text: "3. Support" }), h("span", { text: "In-person coaching through arrival, settling in and the first months." })))),
+          h("div", { class: "panel panel--warm" },
+            h("h2", { text: "Want a budget estimate?" }),
+            h("p", { text: "Send us this page as an email. We reply within a couple of days." }),
+            h("a", { href: mailto, class: "btn btn--primary", text: "Email this to us" }),
+            h("p", { class: "panel__small", text: "Opens in your own mail app. You press Send. Nothing is saved here." })),
+          h("div", { class: "panel" },
+            h("h2", { class: "label", text: "Your answers" }),
+            h("dl", { class: "answers" }, p.answers.flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { text: v })]))))),
+    ];
+  }
+
+  function askForm() {
+    const input = h("input", { type: "text", class: "qinput", placeholder: "Anything else you'd like to know?", "aria-label": "Ask anything else" });
+    return h("form", { class: "askline", onsubmit: (e) => {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (q) YEP.ask(q);
+    } }, input, h("button", { type: "submit", class: "btn btn--primary", text: "Ask" }));
+  }
+
+  // ---------- Routing ----------
+  function route() {
+    const hash = location.hash.slice(1);
+    if (OPTIONS.destinations[hash]) {
+      // Arrived from the welcome page's first question.
+      if (state.slots.destination !== hash || state.slots.employer) {
+        Object.assign(state.slots, { destination: hash, city: null, employer: null });
+      }
+      save();
+      fetchGoodToKnow("destination");
+      history.replaceState(null, "", "#when");
+      return route();
+    }
+    if (hash === "employer" && !state.slots.employer) {
+      state.slots = { who: [], needs: [], employer: { count: null, services: [] } };
+      save();
+    }
+    if (["when", "who", "mind"].includes(hash) && state.slots.employer) {
+      state.slots.employer = null;
+      save();
+    }
+    // Ask for the Good to know note about the answer just given, before showing the next question.
+    if (hash === "who" && state.slots.timing) fetchGoodToKnow("timing");
+    if (hash === "mind" && state.slots.who.length) fetchGoodToKnow("who");
+    const view = { when, who, mind, employer, result }[hash] || (state.slots.destination ? when : null);
+    if (!view) { location.replace("index.html"); return; }
+    root.replaceChildren(view());
+    window.scrollTo(0, 0);
+    const h1 = root.querySelector("h1");
+    if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+  }
+
+  window.addEventListener("hashchange", route);
+  route();
+})();

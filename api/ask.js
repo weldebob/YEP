@@ -1,4 +1,5 @@
-// POST /api/ask  {messages: [{role, content}, ...]}  ->  {answer, known, price_request, contact_url, contact_email}
+// POST /api/ask  {messages: [{role, content}, ...], context?}
+//   -> {answer, known, links, snippets, follow_ups, price_request, contact_url, contact_email}
 import Anthropic from "@anthropic-ai/sdk";
 import { answer, cleanHistory } from "../lib/answer.js";
 import { SITE, contactUrl } from "../lib/site.js";
@@ -10,7 +11,7 @@ export default async function handler(req, res) {
 
   const extra = { contact_url: contactUrl(), contact_email: SITE.contactEmail };
   try {
-    return res.status(200).json({ ...(await answer(history)), ...extra });
+    return res.status(200).json({ ...(await answer(history, req.body?.context)), ...extra });
   } catch (error) {
     const status = error instanceof Anthropic.RateLimitError ? 429 : 502;
     console.error("ask failed", error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : error);
@@ -18,6 +19,8 @@ export default async function handler(req, res) {
       answer: `Sorry, I can't answer right now. Please use ${contactUrl()} or write to ${SITE.contactEmail}.`,
       known: false,
       links: [],
+      snippets: [],
+      follow_ups: [],
       price_request: null,
       ...extra,
     });
