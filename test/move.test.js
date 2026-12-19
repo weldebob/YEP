@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cleanSlots, adventureCards, priceEmail, describeText, fallbackHeadline } from "../lib/move.js";
+import { cleanSlots, adventureCards, priceEmail, describeText, fallbackHeadline, noteLink } from "../lib/move.js";
 import { toSnippets } from "../lib/answer.js";
 import { SITE, MOVE } from "../lib/site.js";
 
@@ -57,4 +57,9 @@ test("the browser's answer options match the server's", () => {
   const client = JSON.parse(block);
   const server = { ...MOVE, needs: Object.fromEntries(Object.entries(MOVE.needs).map(([k, v]) => [k, v.label])) };
   assert.deepEqual(client, server);
+});
+
+test("a Netherlands-to-US note links to the families page, not the Netherlands one", () => {
+  assert.equal(noteLink(cleanSlots({ destination: "nl-us" }), "/services.html#netherlands"), "/services.html#families");
+  assert.equal(noteLink(cleanSlots({ destination: "nl" }), "/services.html#netherlands"), "/services.html#netherlands");
 });

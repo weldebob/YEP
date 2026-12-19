@@ -34,7 +34,7 @@ const OPTIONS = {
     if (state.gtk[step]?.key === key) return;
     state.gtk[step] = { key, loading: true };
     save();
-    document.querySelectorAll(`[data-gtk="${step}"]`).forEach((el) => fillGtk(el, step));
+    refresh(step);
     pending[step] = fetch("api/move", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ slots: state.slots, step }),
@@ -42,8 +42,12 @@ const OPTIONS = {
       if (state.gtk[step]?.key !== key) return;
       state.gtk[step] = { key, note };
       save();
-      document.querySelectorAll(`[data-gtk="${step}"]`).forEach((el) => fillGtk(el, step));
+      refresh(step);
     });
+  }
+  function refresh(step) {
+    document.querySelectorAll(`[data-gtk="${step}"]`).forEach((el) =>
+      el.classList.contains("gtk-stage") ? el.dispatchEvent(new Event("gtk-ready")) : fillGtk(el, step));
   }
 
   // ---------- Pieces ----------
@@ -78,6 +82,65 @@ const OPTIONS = {
     if (g.note.link) el.append(h("a", { href: g.note.link.url.replace(/^\//, ""), text: g.note.link.label + " →" }));
     if (step === "destination" && state.slots.destination === "nl" && !state.slots.employer) el.append(cityPicker());
   }
+  // ---------- The Good to know reply, played in order (design D1-Motion) ----------
+  // Who signs the notes. Placeholder until the owner approves her first name and photo.
+  const OWNER = { name: "", photo: "" };
+  const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const signature = () => OWNER.name ? `From ${OWNER.name}, who started Your Expat Partner` : "From the founder of Your Expat Partner";
+  const avatar = () => OWNER.photo
+    ? h("img", { class: "avatar", src: OWNER.photo, alt: "" })
+    : h("span", { class: "avatar avatar--placeholder", "aria-hidden": "true", text: "Y" });
+
+  // Returns the reply area; reveals the question block `q` once the note has played.
+  function stagedGtk(step, q) {
+    const el = h("div", { class: "gtk-stage", "data-gtk": step });
+    const start = performance.now();
+    let shown = false;
+    const showQuestion = (delay) => setTimeout(() => {
+      q.inert = false;
+      q.classList.add("is-in");
+      setTimeout(() => q.classList.add("is-settled"), REDUCE ? 0 : 800);
+    }, REDUCE ? 0 : delay);
+    q.inert = true;
+    if (!state.gtk[step]) { showQuestion(350); return el; }
+    if (!REDUCE) setTimeout(() => {
+      if (!shown) YEP.put(el, h("div", { class: "typing", role: "status", "aria-label": "Writing a note" }, avatar(), h("span", { class: "dots" }, h("i"), h("i"), h("i"))));
+    }, 350);
+    const finish = () => {
+      const g = state.gtk[step];
+      if (shown || !g || g.loading) return;
+      shown = true;
+      if (!g.note?.text) { el.replaceChildren(); showQuestion(0); return; }
+      const wait = REDUCE ? 0 : Math.max(0, 1300 - (performance.now() - start));
+      setTimeout(() => {
+        const { card, length } = noteCard(g.note, step);
+        el.replaceChildren(card);
+        showQuestion(length + 600);
+      }, wait);
+    };
+    el.addEventListener("gtk-ready", finish);
+    finish();
+    return el;
+  }
+  // The note: signed, sentences fading in one by one, then the link. Returns how long it takes (ms).
+  function noteCard(note, step) {
+    const sentences = note.text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [note.text];
+    const at = (i) => ({ style: REDUCE ? null : `animation-delay:${300 + 700 * i}ms` });
+    const card = h("div", { class: "gtk rise" },
+      h("div", { class: "gtk__from" }, avatar(), h("span", { text: signature() })),
+      h("span", { class: "gtk__label", text: "Good to know" }),
+      h("p", {}, sentences.map((t, i) => h("span", { class: "fade", ...at(i), text: t.trim() + " " }))));
+    const n = sentences.length;
+    if (note.link) card.append(h("a", { class: "fade", ...at(n), href: note.link.url.replace(/^\//, ""), text: note.link.label + " →" }));
+    if (step === "destination" && state.slots.destination === "nl" && !state.slots.employer) {
+      const more = cityPicker();
+      more.classList.add("fade");
+      if (!REDUCE) more.style.animationDelay = `${300 + 700 * n}ms`;
+      card.append(more);
+    }
+    return { card, length: 300 + 700 * n };
+  }
+
   // "Know where yet?" lives inside the Good to know card after they answer the Netherlands.
   function cityPicker() {
     const s = state.slots;
@@ -97,22 +160,21 @@ const OPTIONS = {
   function choiceButton(label, selected, onclick) {
     return h("button", { type: "button", class: "pill" + (selected ? " is-selected" : ""), "aria-pressed": selected ? "true" : "false", onclick, text: label });
   }
-  function bubble(text) {
-    return text ? h("div", { class: "bubble-row" }, h("span", { class: "bubble", text })) : null;
-  }
   // multi: show a Continue button (multi-choice); single-choice answers advance on tap.
   function screen({ n, title, body, step, said, next, back, multi, cont = "Continue" }) {
-    return h("div", { class: "container qscreen" },
-      h("div", { class: "qscreen__top" },
-        h("div", { class: "qscreen__left" }, h("a", { href: back, class: "qscreen__back", text: "← Back" }), progress(n)),
-        h("a", { href: "#result", class: "qscreen__skip", text: "Skip to my page" })),
-      bubble(said),
-      gtkCard(step),
+    const q = h("div", { class: "qblock" },
       h("p", { class: "qscreen__count", text: `Question ${n} of 4` }),
       h("h1", { text: title }),
       body,
       multi ? h("a", { href: next, class: "btn btn--primary qscreen__continue", text: cont }) : null,
       h("a", { href: next, class: "qscreen__skipq", text: "Skip this question" }));
+    return h("div", { class: "container qscreen" },
+      h("div", { class: "qscreen__top" },
+        h("div", { class: "qscreen__left" }, h("a", { href: back, class: "qscreen__back", text: "← Back" }), progress(n)),
+        h("a", { href: "#result", class: "qscreen__skip", text: "Skip to my page" })),
+      said ? h("div", { class: "bubble-row" }, h("span", { class: "bubble slide-in", text: said })) : null,
+      stagedGtk(step, q),
+      q);
   }
 
   // ---------- Screens ----------
