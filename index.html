@@ -16,10 +16,10 @@
 
   <div id="site-header"></div>
 
-  <!-- WELCOME: the first question is built in -->
+  <!-- WELCOME: the first question is built in, with a live preview of the visitor's page beside it -->
   <section class="welcome">
     <div class="container welcome__grid">
-      <div class="welcome__main">
+      <div class="welcome__intro">
         <div class="speaker">
           <span class="speaker__photo"><img src="images/leontien.jpg" alt="Leontien, founder of Your Expat Partner" width="72" height="72"></span>
           <p class="speaker__hi">Hi, I'm Leontien.</p>
@@ -27,9 +27,11 @@
         <h1>Planning a move? <em>I've got your back.</em></h1>
         <p class="lead">
           What I love most is finding the right fit between a family and a place.
-          So tell me a little about yours.
+          Answer four quick questions and I'll put together a page about your move.
         </p>
+      </div>
 
+      <div class="welcome__q">
         <div class="qcard">
           <div class="qcard__top">
             <div class="progress" aria-label="Question 1 of 4"><span class="is-current"></span><span></span><span></span><span></span></div>
@@ -44,29 +46,33 @@
           </div>
           <a class="qcard__employer" href="move.html#employer"><span><strong>Arranging a move for employees?</strong> Start here instead</span><span aria-hidden="true">→</span></a>
         </div>
+      </div>
 
+      <aside class="livepv" aria-label="Your page, as you answer">
+        <p class="eyebrow livepv__eyebrow">Your page, as you answer</p>
+        <div class="livepv__card">
+          <div class="livepv__head">
+            <span class="livepv__label">Your adventure</span>
+            <p class="livepv__title">Off to <span class="slot slot--dest" data-pv="dest"></span> <span class="slot slot--when"></span></p>
+          </div>
+          <ul class="livepv__slots">
+            <li class="pv-slot" data-pv="dest-card"><span>Where you're heading fills this in</span></li>
+            <li class="pv-slot"><span>When you're moving fills this in</span></li>
+            <li class="pv-slot"><span>Who's coming along fills this in</span></li>
+            <li class="pv-slot"><span>What's on your mind fills this in</span></li>
+          </ul>
+          <div class="livepv__foot"><span>Then a budget estimate, if you want one</span><strong data-pv="count">0 of 4</strong></div>
+        </div>
+        <p class="livepv__strip" aria-hidden="true">Your page: <strong data-pv="strip">0 of 4</strong> filled in</p>
+      </aside>
+
+      <div class="welcome__links">
         <div class="quiet-links">
           <a href="ask.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Ask your own question</a>
           <a href="services.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>Just browse our services</a>
         </div>
       </div>
-
-      <aside class="welcome__aside">
-        <p class="eyebrow">What you'll get</p>
-        <div class="promise promise--dark">
-          <span class="promise__label">Your adventure</span>
-          <span class="promise__big">A page about your move: what we'd help with first, and how it would go.</span>
-        </div>
-        <div class="promise">
-          <span class="promise__label">Good to know, along the way</span>
-          <span>Each answer shows what matters for your situation, from schools to registering in a new country.</span>
-        </div>
-        <div class="promise">
-          <span class="promise__label">A budget estimate, if you want one</span>
-          <span>Send us your page by email. We reply within a couple of days.</span>
-        </div>
-        <p class="welcome__small">We don't keep your answers, and no email goes out unless you send it. English, Nederlands or Français.</p>
-      </aside>
+      <p class="welcome__small">We don't keep your answers, and no email goes out unless you send it. English, Nederlands or Français.</p>
     </div>
   </section>
 
@@ -174,5 +180,6 @@
   <div id="site-footer"></div>
 
   <script src="js/main.js"></script>
+  <script src="js/welcome.js"></script>
 </body>
 </html>
