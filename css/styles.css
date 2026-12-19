@@ -706,3 +706,31 @@ body.is-answering #site-footer { display: none; }
 .founder blockquote { margin: 0; font-family: var(--font-heading); font-size: 1.05rem; line-height: 1.5; color: var(--color-primary-dark); }
 .founder figcaption { display: flex; align-items: center; gap: 10px; font-size: var(--fs-xs); color: var(--color-text-muted); }
 .founder figcaption strong { color: var(--color-text); font-weight: var(--fw-semibold); }
+
+/* ----- Leontien as the speaker (idea 1) ----------------------- */
+.speaker { display: flex; align-items: center; gap: var(--space-4); }
+.speaker__photo { position: relative; flex-shrink: 0; width: 72px; height: 72px; border-radius: 50%; }
+.speaker__photo img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; position: relative; z-index: 1; display: block; }
+.speaker__photo::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--color-accent); opacity: 0; animation: pulse 2.4s ease-out infinite; }
+@keyframes pulse { 0% { transform: scale(0.92); opacity: 0.7; } 100% { transform: scale(1.18); opacity: 0; } }
+.speaker__hi { margin: 0; font-family: var(--font-heading); font-size: 1.5rem; color: var(--color-primary-dark); }
+
+/* ----- Her handwritten margin notes (idea 2) ------------------ */
+.snip--noted { display: grid; grid-template-columns: auto minmax(0, 1fr) 200px; gap: 18px; align-items: start; }
+.margin-note {
+  display: flex; gap: 6px; align-items: flex-start; padding-top: 4px;
+  font-family: "Caveat", "Segoe Print", cursive; font-size: 1.35rem; line-height: 1.15; color: var(--color-accent-dark);
+  transform: rotate(-2.5deg); padding-right: 6px;
+  animation: write 1.1s ease-out 0.6s both;
+}
+.margin-note svg { flex-shrink: 0; color: var(--color-accent-dark); transform: scaleX(-1); }
+@keyframes write { from { clip-path: inset(-20px 100% -20px -20px); } to { clip-path: inset(-20px -20px -20px -20px); } }
+@media (max-width: 900px) {
+  .snip--noted { display: flex; flex-direction: column; }
+  .margin-note { padding-top: 0; }
+  .margin-note svg { transform: rotate(-60deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .speaker__photo::after { animation: none; opacity: 0.5; transform: none; }
+  .margin-note { animation: none; }
+}

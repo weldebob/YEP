@@ -304,7 +304,7 @@ const OPTIONS = {
         h("div", { class: "adv-main" },
           h("h2", { class: "label", text: s.employer ? "What we'd take on" : "What's on your mind" }),
           s.employer && s.employer.services.length ? h("ul", { class: "checklist" }, s.employer.services.map((k) => h("li", { text: OPTIONS.employerServices[k] }))) : null,
-          p.cards.map((c) => YEP.snippetCard(c, { big: true })),
+          p.cards.map((c) => withMarginNote(YEP.snippetCard(c, { big: true }), c.id)),
           p.extras.length ? h("h2", { class: "label", text: extrasTitle }) : null,
           p.extras.length ? h("div", { class: "snip-grid" }, p.extras.map((c) => YEP.snippetCard(c))) : null,
           p.follow_ups?.length ? h("div", { class: "followups" },
@@ -328,6 +328,21 @@ const OPTIONS = {
             h("h2", { class: "label", text: "Your answers" }),
             h("dl", { class: "answers" }, p.answers.flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { text: v })]))))),
     ];
+  }
+
+  // Leontien's handwritten notes beside matching cards (idea 2). Cut down from her approved words.
+  const MARGIN_NOTES = {
+    schools: "Finding the right school for the kids is where my heart is.\u00a0—\u00a0L.",
+    housing: "I've been a realtor and staged homes. I'll walk the neighbourhoods with you.\u00a0—\u00a0L.",
+  };
+  function withMarginNote(card, id) {
+    const text = MARGIN_NOTES[id];
+    if (!text) return card;
+    card.classList.add("snip--noted");
+    card.append(h("aside", { class: "margin-note" },
+      YEP.svg('<path d="M20 4c-6 1-11 5-13 12"/><path d="M4 13l3 4 4-2"/>', 28),
+      h("span", { text })));
+    return card;
   }
 
   function askForm() {

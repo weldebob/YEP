@@ -29,6 +29,10 @@ Owner answers received 17 and 18 Dec 2026 (relayed by Bob through Bobbin).
 - [approved] Leontien works with a small team; YEP is not a one-person business. (Approved by Bob for the internal preview, 19 Dec 2026; recheck with Leontien before going live.)
 - [approved] Leontien's own words, shown on the welcome and Your adventure pages: (Approved by Bob for the internal preview, 19 Dec 2026; recheck with Leontien before going live.)
   "I started Your Expat Partner after our own family's move abroad. What I love is the people: helping them with what we once struggled with and learned to overcome. Above all, I love finding the right fit between a family and a place, from the home to the right school for the kids. As a realtor who has also done home staging, that's where my heart is. I don't do this alone: a small team works with me."
+- [approved] Short lines cut from Leontien's words, used in her voice on the site (approved for the internal preview with her words; recheck with Leontien before going live):
+  Welcome: "Hi, I'm Leontien. Planning a move? I've got your back." / "What I love most is finding the right fit between a family and a place. So tell me a little about yours."
+  Schools note: "Finding the right school for the kids is where my heart is."
+  Home note: "I've been a realtor and staged homes. I'll walk the neighbourhoods with you."
 - [held] Jiska, as a named team member. Waiting for Jiska's okay to be named.
 - [approved] Leontien is a realtor and has done home staging. (Approved by Bob for the internal preview, 19 Dec 2026; recheck with Leontien before going live.) "Realtor" is a licensed title: confirm she holds it before launch.
 - [approved] What Leontien loves: working with people, helping them with what her own family struggled with and learned to overcome, finding the right fit between people and a place, and finding the right school and place for the kids. (Approved by Bob for the internal preview, 19 Dec 2026; recheck with Leontien before going live.)
