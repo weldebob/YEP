@@ -84,7 +84,7 @@ const OPTIONS = {
   }
   // ---------- The Good to know reply, played in order (design D1-Motion) ----------
   // Who signs the notes. Placeholder until the owner approves her first name and photo.
-  const OWNER = { name: "", photo: "" };
+  const OWNER = { name: "Leontien", photo: "images/leontien.jpg" };
   const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const signature = () => OWNER.name ? `From ${OWNER.name}, who started Your Expat Partner` : "From the founder of Your Expat Partner";
   const avatar = () => OWNER.photo
