@@ -26,10 +26,12 @@ Owner answers received 17 and 18 Dec 2026 (relayed by Bob through Bobbin).
 - [approved] Trusted by employers.
 - [approved] Coaching is offered in English, Dutch and French.
 - [approved] Leontien founded Your Expat Partner. Her first name and photo sign the site's "Good to know" notes. (Name and photo sent by Bob, 19 Dec 2026.)
-- [draft] Leontien works with a small team; YEP is not a one-person business.
+- [approved] Leontien works with a small team; YEP is not a one-person business. (Approved by Bob for the internal preview, 19 Dec 2026; recheck with Leontien before going live.)
+- [approved] Leontien's own words, shown on the welcome and Your adventure pages: (Approved by Bob for the internal preview, 19 Dec 2026; recheck with Leontien before going live.)
+  "I started Your Expat Partner after our own family's move abroad. What I love is the people: helping them with what we once struggled with and learned to overcome. Above all, I love finding the right fit between a family and a place, from the home to the right school for the kids. As a realtor who has also done home staging, that's where my heart is. I don't do this alone: a small team works with me."
 - [held] Jiska, as a named team member. Waiting for Jiska's okay to be named.
-- [draft] Leontien is a realtor and has done home staging. (Waits for Leontien's okay and wording; "realtor" is a licensed title.)
-- [draft] What Leontien loves: working with people, helping them with what her own family struggled with and learned to overcome, finding the right fit between people and a place, and finding the right school and place for the kids.
+- [approved] Leontien is a realtor and has done home staging. (Approved by Bob for the internal preview, 19 Dec 2026; recheck with Leontien before going live.) "Realtor" is a licensed title: confirm she holds it before launch.
+- [approved] What Leontien loves: working with people, helping them with what her own family struggled with and learned to overcome, finding the right fit between people and a place, and finding the right school and place for the kids. (Approved by Bob for the internal preview, 19 Dec 2026; recheck with Leontien before going live.)
 
 ## 2. Where we help
 

@@ -312,6 +312,7 @@ const OPTIONS = {
             h("div", { class: "pills" }, p.follow_ups.map((q) => h("a", { class: "pill", href: "ask.html#q=" + encodeURIComponent(q), text: q })))) : null,
           askForm()),
         h("aside", { class: "adv-aside" },
+          YEP.founderCard(),
           h("div", { class: "panel" },
             h("h2", { class: "label", text: "How it would go" }),
             h("ol", { class: "steps" },

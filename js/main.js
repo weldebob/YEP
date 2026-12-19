@@ -88,6 +88,7 @@ function renderFooter() {
 document.addEventListener("DOMContentLoaded", () => {
   renderHeader();
   renderFooter();
+  document.querySelectorAll("[data-founder]").forEach((el) => el.replaceWith(YEP.founderCard()));
 });
 
 /* ---------- Shared helpers for the move questions and the answer page ---------- */
@@ -138,6 +139,14 @@ const YEP = {
         h("h3", { text: s.title }),
         h("p", { text: s.excerpt }),
         h("a", { href: s.url.replace(/^\//, ""), class: "snip__link", text: "Open this section →" })));
+  },
+  // Leontien's own words (approved for the preview; see facts/facts.md).
+  founderCard() {
+    const { h } = YEP;
+    return h("figure", { class: "founder" },
+      h("blockquote", { text: "I started Your Expat Partner after our own family's move abroad. What I love is the people: helping them with what we once struggled with and learned to overcome. Above all, I love finding the right fit between a family and a place, from the home to the right school for the kids. As a realtor who has also done home staging, that's where my heart is. I don't do this alone: a small team works with me." }),
+      h("figcaption", {}, h("img", { class: "avatar", src: "images/leontien.jpg", alt: "" }),
+        h("span", {}, h("strong", { text: "Leontien" }), " · founder of Your Expat Partner")));
   },
   mailto(req, email = "info@yourexpatpartner.com") {
     return `mailto:${email}?subject=${encodeURIComponent(req.subject)}&body=${encodeURIComponent(req.body)}`;
