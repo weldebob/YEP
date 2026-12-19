@@ -105,6 +105,10 @@ const YEP = {
     for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
     return el;
   },
+  // Replace an element's children, skipping empty slots (null would otherwise show as the text "null").
+  put(el, ...kids) {
+    el.replaceChildren(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
+  },
   svg(paths, size = 40) {
     const s = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
     const t = document.createElement("template");

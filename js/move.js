@@ -85,7 +85,7 @@ const OPTIONS = {
     const draw = () => {
       const bub = document.querySelector(".bubble");
       if (bub) bub.textContent = saidWhere();
-      wrap.replaceChildren(
+      YEP.put(wrap, 
         h("p", { class: "qgroup__label", text: "Know where yet? (optional)" }),
         h("div", { class: "pills pills--small" }, Object.entries(OPTIONS.cities).map(([k, v]) =>
           choiceButton(k === "elsewhere" ? "Somewhere else" : v, s.city === k, () => { s.city = s.city === k ? null : k; save(); draw(); }))),
@@ -135,7 +135,7 @@ const OPTIONS = {
         h("label", { for: "ages", class: "qgroup__label", text: "Kids' ages (helps with schools)" }),
         h("input", { id: "ages", type: "text", class: "qinput", value: s.kids_ages || "", maxlength: "40", placeholder: "For example 8 and 11",
           oninput: (e) => { s.kids_ages = e.target.value; save(); } })) : null;
-      body.replaceChildren(
+      YEP.put(body, 
         h("div", { class: "pills" }, Object.entries(OPTIONS.who).map(([k, v]) =>
           choiceButton(v, s.who.includes(k), () => {
             s.who = s.who.includes(k) ? s.who.filter((x) => x !== k) : k === "me" ? ["me"] : [...s.who.filter((x) => x !== "me"), k];
@@ -151,7 +151,7 @@ const OPTIONS = {
     const s = state.slots;
     const body = h("div", { class: "qbody" });
     const draw = () => {
-      body.replaceChildren(
+      YEP.put(body, 
         h("p", { class: "qgroup__label", text: "Pick as many as you like" }),
         h("div", { class: "pills" }, Object.entries(OPTIONS.needs).map(([k, v]) =>
           choiceButton(v, s.needs.includes(k), () => {
@@ -172,7 +172,7 @@ const OPTIONS = {
     s.employer = s.employer || { count: null, services: [] };
     const form = h("div", { class: "qcard emp" });
     const draw = () => {
-      form.replaceChildren(
+      YEP.put(form, 
         h("fieldset", {}, h("legend", { text: "1. Where are your people moving?" }),
           h("div", { class: "pills" }, ["nl", "atlanta", "nl-us"].map((k) =>
             choiceButton(OPTIONS.destinations[k], s.destination === k, () => { s.destination = k; s.city = null; save(); fetchGoodToKnow("employer"); draw(); })))),
@@ -216,7 +216,7 @@ const OPTIONS = {
       h("span", { class: "skeleton skeleton--light" }))));
     fetch("api/move", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slots: state.slots }) })
       .then((r) => r.json())
-      .then((page) => { state.page = page; state.pageFor = key; save(); wrap.replaceChildren(...adventure(page)); })
+      .then((page) => { state.page = page; state.pageFor = key; save(); YEP.put(wrap, ...adventure(page)); })
       .catch(() => wrap.replaceChildren(h("div", { class: "container section" },
         h("h1", { text: "Sorry, we couldn't make your page just now." }),
         h("p", {}, "Please ", h("a", { href: "services.html", text: "browse our services" }), " or ", h("a", { href: "contact.html", text: "get in touch" }), "."))));
