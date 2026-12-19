@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your Expat Partner — Personalized relocation support in Atlanta</title>
-  <meta name="description" content="Your Expat Partner guides expatriates and their families through the practical and emotional process of relocating to the greater Atlanta area.">
+  <title>Your Expat Partner — Personal relocation support in Atlanta and the Netherlands</title>
+  <meta name="description" content="Your Expat Partner gives personal, in-person relocation coaching to expatriates and their families moving to the greater Atlanta area or the Netherlands. Ask us anything.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,30 +16,68 @@
 
   <div id="site-header"></div>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="container hero__grid">
-      <div>
-        <span class="eyebrow">Relocating to Atlanta?</span>
-        <h1>A smooth landing for you and your family.</h1>
+  <!-- WELCOME: the first question is built in, with a live preview of the visitor's page beside it -->
+  <section class="welcome">
+    <div class="container welcome__grid">
+      <div class="welcome__intro">
+        <div class="speaker">
+          <span class="speaker__photo"><img src="images/leontien.jpg" alt="Leontien, founder of Your Expat Partner" width="72" height="72"></span>
+          <p class="speaker__hi">Hi, I'm Leontien.</p>
+        </div>
+        <h1>Planning a move? <em>I've got your back.</em></h1>
         <p class="lead">
-          Your Expat Partner offers tailored, in-person coaching so expatriates and their families
-          feel at home in the greater Atlanta area — from pre-arrival planning to schools,
-          housing, and everything in between.
+          What I love most is finding the right fit between a family and a place.
+          Answer four quick questions and I'll put together a page about your move.
         </p>
-        <div class="hero__cta">
-          <a href="services.html" class="btn btn--primary">See how we help</a>
-          <a href="contact.html" class="btn btn--outline">Get in touch</a>
+      </div>
+
+      <div class="welcome__q">
+        <div class="qcard">
+          <div class="qcard__top">
+            <div class="progress" aria-label="Question 1 of 4"><span class="is-current"></span><span></span><span></span><span></span></div>
+            <span class="qcard__hint">4 quick questions · skip any</span>
+          </div>
+          <h2>Where are you heading?</h2>
+          <div class="choices choices--2">
+            <a class="choice" href="move.html#nl"><strong>The Netherlands</strong><span>Amsterdam, The Hague, Rotterdam, Utrecht</span></a>
+            <a class="choice" href="move.html#atlanta"><strong>Atlanta area</strong><span>Greater Atlanta, Georgia</span></a>
+            <a class="choice" href="move.html#nl-us"><strong>From the Netherlands to the US</strong><span>Heading the other way</span></a>
+            <a class="choice choice--soft" href="move.html#unsure"><strong>Not sure yet</strong><span>That's fine too</span></a>
+          </div>
+          <a class="qcard__employer" href="move.html#employer"><span><strong>Arranging a move for employees?</strong> Start here instead</span><span aria-hidden="true">→</span></a>
         </div>
       </div>
-      <div class="hero__image">
-        <img src="images/hero.svg" alt="Welcoming Atlanta neighborhood illustration">
+
+      <aside class="livepv" aria-label="Your page, as you answer">
+        <p class="eyebrow livepv__eyebrow">Your page, as you answer</p>
+        <div class="livepv__card">
+          <div class="livepv__head">
+            <span class="livepv__label">Your adventure</span>
+            <p class="livepv__title">Off to <span class="slot slot--dest" data-pv="dest"></span> <span class="slot slot--when"></span></p>
+          </div>
+          <ul class="livepv__slots">
+            <li class="pv-slot" data-pv="dest-card"><span>Where you're heading fills this in</span></li>
+            <li class="pv-slot"><span>When you're moving fills this in</span></li>
+            <li class="pv-slot"><span>Who's coming along fills this in</span></li>
+            <li class="pv-slot"><span>What's on your mind fills this in</span></li>
+          </ul>
+          <div class="livepv__foot"><span>Then a budget estimate, if you want one</span><strong data-pv="count">0 of 4</strong></div>
+        </div>
+        <p class="livepv__strip" aria-hidden="true">Your page: <strong data-pv="strip">0 of 4</strong> filled in</p>
+      </aside>
+
+      <div class="welcome__links">
+        <div class="quiet-links">
+          <a href="ask.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Ask your own question</a>
+          <a href="services.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>Just browse our services</a>
+        </div>
       </div>
+      <p class="welcome__small">We don't keep your answers, and no email goes out unless you send it. English, Nederlands or Français.</p>
     </div>
   </section>
 
   <!-- WHAT WE DO -->
-  <section class="section">
+  <section id="what-we-do" class="section">
     <div class="container">
       <div class="section-header">
         <span class="eyebrow">What we do</span>
@@ -107,7 +145,7 @@
         <ul class="checklist">
           <li>In-person coaching</li>
           <li>Tailored to your family</li>
-          <li>Atlanta-area expertise</li>
+          <li>Atlanta and the Netherlands</li>
           <li>Pre- and post-arrival</li>
           <li>Spouse &amp; family focused</li>
           <li>Trusted by employers</li>
@@ -142,5 +180,6 @@
   <div id="site-footer"></div>
 
   <script src="js/main.js"></script>
+  <script src="js/welcome.js"></script>
 </body>
 </html>
