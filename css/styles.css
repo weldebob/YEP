@@ -777,3 +777,20 @@ body.is-answering #site-footer { display: none; }
 /* ----- W1: "we" opening, Leontien on the question card ------- */
 .qcard__hint { display: inline-flex; align-items: center; gap: var(--space-2); }
 .qcard__face { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+
+/* ----- Photo hero (like the original site) ------------------ */
+.hero-photo {
+  position: relative; color: #fff; min-height: min(78vh, 640px); display: flex; align-items: flex-end;
+  background: #1f3640 url("../images/atlanta-skyline.jpg") center 35% / cover no-repeat;
+}
+.hero-photo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,40,48,0.15) 0%, rgba(20,40,48,0.72) 100%); }
+.hero-photo__inner { position: relative; padding-top: var(--space-8); padding-bottom: var(--space-8); }
+.hero-photo h1 { color: #fff; margin: 0 0 var(--space-4); max-width: 18ch; }
+.hero-photo h1 em { color: #f2b49b; }
+.hero-photo .lead { color: rgba(255,255,255,0.92); max-width: 36rem; margin: 0 0 var(--space-6); }
+.hero-photo__cta { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.btn--ghost-light { border: 1.5px solid rgba(255,255,255,0.85); color: #fff; background: transparent; }
+.btn--ghost-light:hover { background: rgba(255,255,255,0.12); }
+.welcome { scroll-margin-top: 72px; }
+.welcome__intro h2 { margin: var(--space-2) 0 0; max-width: 28ch; }
+@media (max-width: 600px) { .hero-photo { min-height: 72vh; } .hero-photo::before { background: linear-gradient(180deg, rgba(20,40,48,0.35) 0%, rgba(20,40,48,0.8) 60%); } }

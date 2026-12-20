@@ -53,8 +53,9 @@ function renderHeader() {
 
 function renderFooter() {
   const year = new Date().getFullYear();
-  // Social profiles. Add the Facebook page's address here once known.
+  // Social profiles.
   const SOCIAL = [
+    { label: "Facebook: Dutch in Atlanta, help for Expats", href: "https://www.facebook.com/yourexpatpartner" },
     { label: "Leontien on LinkedIn", href: "https://www.linkedin.com/in/leontienvisser-02864a2a" },
   ];
   document.getElementById("site-footer").innerHTML = `
