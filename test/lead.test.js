@@ -34,3 +34,9 @@ test("no page shows an email address", () => {
     assert.ok(!/yourexpatpartner\.(com|us)\b[^/"]*@|@yourexpatpartner/.test(readFileSync(new URL("../" + f, import.meta.url), "utf8")), f);
   }
 });
+
+test("email links point at the live .com site", () => {
+  const m = visitorEmail(slots, cleanLead({ email: "a@x.nl" }));
+  assert.ok(m.text.includes("https://www.yourexpatpartner.com/"));
+  assert.ok(!m.text.includes("yourexpatpartner.us"));
+});
