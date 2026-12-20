@@ -79,7 +79,7 @@ const OPTIONS = {
     if (!g?.note?.text) { el.hidden = true; return; }
     el.hidden = false;
     el.append(h("span", { class: "gtk__label", text: "Good to know" }), h("p", { text: g.note.text }));
-    if (g.note.link) el.append(h("a", { href: g.note.link.url.replace(/^\//, ""), text: g.note.link.label + " →" }));
+    if (g.note.link) el.append(YEP.peek(g.note.link));
     if (step === "destination" && state.slots.destination === "nl" && !state.slots.employer) el.append(cityPicker());
   }
   // ---------- The Good to know reply, played in order (design D1-Motion) ----------
@@ -131,7 +131,7 @@ const OPTIONS = {
       h("span", { class: "gtk__label", text: "Good to know" }),
       h("p", {}, sentences.map((t, i) => h("span", { class: "fade", ...at(i), text: t.trim() + " " }))));
     const n = sentences.length;
-    if (note.link) card.append(h("a", { class: "fade", ...at(n), href: note.link.url.replace(/^\//, ""), text: note.link.label + " →" }));
+    if (note.link) { const pk = YEP.peek(note.link, "fade"); if (!REDUCE) pk.style.animationDelay = `${300 + 700 * n}ms`; card.append(pk); }
     if (step === "destination" && state.slots.destination === "nl" && !state.slots.employer) {
       const more = cityPicker();
       more.classList.add("fade");
@@ -278,7 +278,7 @@ const OPTIONS = {
       h("span", { class: "skeleton skeleton--light" }))));
     fetch("api/move", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slots: state.slots }) })
       .then((r) => r.json())
-      .then((page) => { state.page = page; state.pageFor = key; save(); YEP.put(wrap, ...adventure(page)); })
+      .then((page) => { state.page = page; state.pageFor = key; state.sentTo = ""; save(); YEP.put(wrap, ...adventure(page)); })
       .catch(() => wrap.replaceChildren(h("div", { class: "container section" },
         h("h1", { text: "Sorry, we couldn't make your page just now." }),
         h("p", {}, "Please ", h("a", { href: "services.html", text: "browse our services" }), " or ", h("a", { href: "contact.html", text: "get in touch" }), "."))));
@@ -292,6 +292,20 @@ const OPTIONS = {
       atlanta: "Where we help",
       "nl-us": "Heading the other way",
     }[s.destination] || "Where we help";
+    const [first, ...rest] = p.cards;
+    const hidden = [...rest, ...p.extras];
+    // Everything after the first card waits in the email; it opens here too once they've asked for it.
+    const lockedArea = h("div", { class: "locked" });
+    const showAll = () => YEP.put(lockedArea,
+      rest.length ? h("div", { class: "snip-stack" }, rest.map((c) => withMarginNote(YEP.snippetCard(c, { big: true }), c.id))) : null,
+      p.extras.length ? h("h2", { class: "label", text: extrasTitle }) : null,
+      p.extras.length ? h("div", { class: "snip-grid" }, p.extras.map((c) => YEP.snippetCard(c))) : null);
+    if (state.sentTo) showAll();
+    else if (hidden.length) YEP.put(lockedArea,
+      h("p", { class: "locked__head" }, h("strong", { text: `${hidden.length} more for your move` }), " · in your email"),
+      h("ul", { class: "locked__list" }, hidden.map((c) => h("li", {}, h("span", { class: "locked__lock", "aria-hidden": "true", text: "🔒" }), h("span", { text: c.title })))),
+      h("a", { class: "locked__cta", href: "#lead", text: "Send me the full page ↑" }));
+    adventure.showAll = showAll;
     return [
       h("section", { class: "adv-hero" }, h("div", { class: "container adv-hero__inner" },
         h("div", {},
@@ -301,11 +315,11 @@ const OPTIONS = {
         h("a", { href: s.employer ? "#employer" : "#when", class: "adv-hero__change", text: "Change my answers" }))),
       h("div", { class: "container adv-grid" },
         h("div", { class: "adv-main" },
-          h("h2", { class: "label", text: s.employer ? "What we'd take on" : "What's on your mind" }),
           s.employer && s.employer.services.length ? h("ul", { class: "checklist" }, s.employer.services.map((k) => h("li", { text: OPTIONS.employerServices[k] }))) : null,
-          p.cards.map((c) => withMarginNote(YEP.snippetCard(c, { big: true }), c.id)),
-          p.extras.length ? h("h2", { class: "label", text: extrasTitle }) : null,
-          p.extras.length ? h("div", { class: "snip-grid" }, p.extras.map((c) => YEP.snippetCard(c))) : null,
+          leadPanel(p),
+          h("h2", { class: "label", text: "A preview of your page" }),
+          first ? withMarginNote(YEP.snippetCard(first, { big: true }), first.id) : null,
+          lockedArea,
           p.follow_ups?.length ? h("div", { class: "followups" },
             h("h2", { class: "label", text: "People also ask next" }),
             h("div", { class: "pills" }, p.follow_ups.map((q) => h("a", { class: "pill", href: "ask.html#q=" + encodeURIComponent(q), text: q })))) : null,
@@ -318,7 +332,6 @@ const OPTIONS = {
               h("li", {}, h("strong", { text: "1. Listen" }), h("span", { text: "A first conversation about your family, your timeline and what matters most. No commitment." })),
               h("li", {}, h("strong", { text: "2. Plan" }), h("span", { text: "A plan covering paperwork, housing, schools, healthcare and day-one details." })),
               h("li", {}, h("strong", { text: "3. Support" }), h("span", { text: "In-person coaching through arrival, settling in and the first months." })))),
-          leadPanel(),
           h("div", { class: "panel" },
             h("h2", { class: "label", text: "Your answers" }),
             h("dl", { class: "answers" }, p.answers.flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { text: v })]))))),
@@ -326,8 +339,11 @@ const OPTIONS = {
   }
 
   // At the end: the visitor leaves their email, gets this page by email, and Leontien gets a note.
-  function leadPanel() {
-    const panel = h("div", { class: "panel panel--warm lead", id: "lead" });
+  function leadPanel(p) {
+    const panel = h("div", { class: "lead lead--main", id: "lead" });
+    const count = p.cards.length + p.extras.length;
+    if (state.sentTo) return YEP.put(panel, h("h2", { text: "Your page is on its way" }),
+      h("p", { text: `We sent it to ${state.sentTo}. Leontien will reach out personally within a couple of days.` }));
     const form = h("form", { class: "lead__form", novalidate: "" },
       h("label", { class: "lead__label", for: "lead-email", text: "Your email" }),
       h("input", { id: "lead-email", class: "qinput", type: "email", name: "email", required: "", autocomplete: "email", placeholder: "you@example.com" }),
@@ -354,15 +370,21 @@ const OPTIONS = {
         ok = r.ok; if (!ok) err = (await r.json().catch(() => ({}))).error || "";
       } catch { err = "network"; }
       if (ok) {
-        YEP.put(panel, h("h2", { text: "On its way" }),
-          h("p", { text: `We've sent your page to ${email}. Leontien will reach out personally within a couple of days.` }));
+        state.sentTo = email; save();
+        YEP.put(panel, h("h2", { text: "Your page is on its way" }),
+          h("p", { text: `We sent it to ${email}. Leontien will reach out personally within a couple of days. Here's the rest of your page.` }));
+        adventure.showAll?.();
         return;
       }
       btn.disabled = false;
       msg.textContent = err === "bad_email" ? "Please check your email address."
         : "Sorry, we couldn't send this right now. Please try again later, or message us on Facebook.";
     });
-    YEP.put(panel, h("h2", { text: "Get this page by email" }), h("p", { text: "Leave your email and we'll send you your page. Leontien will reach out personally." }), form);
+    YEP.put(panel,
+      h("p", { class: "eyebrow", text: "Your move page is ready" }),
+      h("h2", { text: "Get your full page by email" }),
+      h("p", { text: `Below is a preview. Your full page has all ${count} topics we picked for your move, with links, and Leontien reaches out personally to talk it through.` }),
+      form);
     return panel;
   }
 

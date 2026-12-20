@@ -94,6 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderHeader();
   renderFooter();
   document.querySelectorAll("[data-founder]").forEach((el) => el.replaceWith(YEP.founderCard()));
+  YEP.continueBar();
 });
 
 /* ---------- Shared helpers for the move questions and the answer page ---------- */
@@ -152,6 +153,54 @@ const YEP = {
       h("blockquote", { text: "I started Your Expat Partner after our own family's move abroad. What I love is the people: helping them with what we once struggled with and learned to overcome. Above all, I love finding the right fit between a family and a place, from the home to the right school for the kids. As a realtor who has also done home staging, that's where my heart is. I don't do this alone: a small team works with me." }),
       h("figcaption", {}, h("img", { class: "avatar", src: "images/leontien.jpg", alt: "" }),
         h("span", {}, h("strong", { text: "Leontien" }), " · founder of Your Expat Partner")));
+  },
+  // A link to a part of the site that opens in place, so the visitor never leaves the conversation.
+  // The section is read from our own page and shown below the link, with a way to open the full page.
+  peek(link, cls = "") {
+    const url = link.url.replace(/^\//, "");
+    const wrap = YEP.h("div", { class: "peek " + cls });
+    const panel = YEP.h("div", { class: "peek__panel", hidden: true });
+    const btn = YEP.h("button", { type: "button", class: "peek__btn", "aria-expanded": "false", text: link.label + " ▾" });
+    let loaded = false;
+    btn.addEventListener("click", async () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = link.label + (open ? " ▴" : " ▾");
+      panel.hidden = !open;
+      if (!open || loaded) return;
+      loaded = true;
+      panel.replaceChildren(YEP.h("span", { class: "skeleton" }), YEP.h("span", { class: "skeleton skeleton--short" }));
+      try {
+        const [file, id] = url.split("#");
+        const doc = new DOMParser().parseFromString(await (await fetch(file)).text(), "text/html");
+        const sec = id ? doc.getElementById(id) : doc.querySelector("main") || doc.body;
+        const body = sec.querySelector(".container") || sec;
+        body.querySelectorAll("script, .btn, img, form").forEach((n) => n.remove());
+        body.querySelectorAll("a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
+        const content = YEP.h("div", { class: "peek__content" });
+        content.append(...[...body.childNodes].map((n) => document.importNode(n, true)));
+        panel.replaceChildren(content, YEP.h("a", { class: "peek__full", href: url, target: "_blank", rel: "noopener", text: "Open the full page in a new tab ↗" }));
+      } catch {
+        panel.replaceChildren(YEP.h("a", { href: url, target: "_blank", rel: "noopener", text: "Open " + link.label + " in a new tab ↗" }));
+      }
+    });
+    wrap.append(btn, panel);
+    return wrap;
+  },
+  // On every other page, while someone is partway through the questions: a bar to carry on.
+  continueBar() {
+    if (/move\.html$/.test(location.pathname)) return;
+    let st;
+    try { st = JSON.parse(sessionStorage.getItem("yep-move")); } catch { return; }
+    const s = st?.slots;
+    if (!s || !(s.destination || s.employer)) return;
+    const done = s.employer ? (s.employer.count ? 2 : 1) : ["destination", "timing"].filter((k) => s[k]).length + (s.who?.length ? 1 : 0) + (s.needs?.length ? 1 : 0);
+    const next = s.employer ? (s.employer.count ? "result" : "employer") : !s.timing ? "when" : !s.who?.length ? "who" : !s.needs?.length ? "mind" : "result";
+    const bar = YEP.h("a", { class: "continue-bar", href: "move.html#" + next },
+      YEP.h("span", { class: "continue-bar__dot", "aria-hidden": "true" }),
+      YEP.h("span", {}, YEP.h("strong", { text: "Your move page" }), YEP.h("span", { class: "continue-bar__count", text: ` · ${Math.min(done, 4)} of 4 answered` })),
+      YEP.h("span", { class: "continue-bar__go", text: next === "result" ? "See my page →" : "Continue →" }));
+    document.body.append(bar);
   },
   // Open the answer page for a question. The question goes in the #fragment, so it never reaches a server log.
   ask(q) {
