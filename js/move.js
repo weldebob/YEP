@@ -331,6 +331,9 @@ const OPTIONS = {
     return { atlanta: "the Atlanta area", "nl-us": "the United States" }[s.destination] || "";
   }
   const topicsOf = (p) => [...p.cards, ...p.extras];
+  // "what landing in the Netherlands means" / "what your team's move means"
+  const overviewOf = () => state.slots.employer ? "what your team's move means"
+    : placeName() ? `what landing in ${placeName()} means` : "what your move means";
 
   // Leontien's handwritten notes under a matching card (idea 2). Cut down from her approved words.
   const MARGIN_NOTES = {
@@ -353,7 +356,7 @@ const OPTIONS = {
     const headline = s.employer
       ? (state.name ? `${state.name}, here's your team's head start.` : "Here's your team's head start.")
       : `${state.name ? state.name + ", here's" : "Here's"} your head start${place ? " in " + place : ""}.`;
-    const col = (c, i) => h("div", { class: "head-col" }, YEP.snippetCard(c), i === 0 ? marginNote(c.id) : null);
+    const col = (c, i) => h("div", { class: "head-col" }, YEP.snippetCard(c, { link: false }), i === 0 ? marginNote(c.id) : null);
     return [
       h("section", { class: "adv-hero" }, h("div", { class: "container" },
         h("p", { class: "eyebrow", text: "Your head start" }),
@@ -363,20 +366,21 @@ const OPTIONS = {
           p.answers.filter(([, v]) => v && v !== "Not said").map(([, v]) => h("span", { class: "head-chip", text: v })),
           h("a", { href: s.employer ? "#employer" : "#when", class: "head-chips__change", text: "Change" })))),
       h("div", { class: "container head" },
+        h("p", { class: "head-lead", text: "Based on what you told me, we can help you with:" }),
         h("div", { class: "head-grid" }, shown.map(col)),
         sent
           ? h("div", { class: "head-strip head-strip--sent" },
               h("img", { class: "avatar", src: OWNER.photo, alt: "" }),
-              h("div", {}, h("h2", { text: "Your page is on its way" }),
-                h("p", { text: `We sent it to ${state.sentTo}. Leontien will reach out personally within a couple of days.` })))
+              h("div", {}, h("h2", { text: "Your overview is on its way" }),
+                h("p", { text: `We sent it to ${state.sentTo}.` })))
           : h("div", { class: "head-strip" },
               h("img", { class: "avatar", src: OWNER.photo, alt: "" }),
               h("div", { class: "head-strip__text" },
-                h("h2", { text: "Want the whole page, plus a chat with Leontien?" }),
+                h("h2", { text: `Happy to send you an initial overview of ${overviewOf()}.` }),
                 h("p", { text: more > 0
-                  ? `${more} more topic${more === 1 ? "" : "s"} for your move, the links, and a budget estimate if you like.`
-                  : "Your page with its links, and a budget estimate if you like." })),
-              h("a", { href: "#send", class: "btn btn--primary", text: "Send me my page →" }))),
+                  ? `Everything above, plus ${more} more thing${more === 1 ? "" : "s"} we picked for you, in one email. Free, no strings.`
+                  : "Everything above in one email, to keep and share. Free, no strings." })),
+              h("a", { href: "#send", class: "btn btn--primary", text: "Send me my overview →" }))),
     ];
   }
 
@@ -388,8 +392,8 @@ const OPTIONS = {
     const card = h("div", { class: "send-card" });
     const done = (email) => YEP.put(card,
       h("img", { class: "avatar avatar--lg", src: OWNER.photo, alt: "" }),
-      h("h1", { text: "Your page is on its way" }),
-      h("p", { text: `We sent it to ${email}. I'll reach out personally within a couple of days.` }),
+      h("h1", { text: "Your overview is on its way" }),
+      h("p", { text: state.wantsContact ? `We sent it to ${email}. I'll reach out personally within a couple of days.` : `We sent it to ${email}. Questions? Just reply to that email.` }),
       h("a", { href: "#result", class: "btn btn--primary", text: "Back to my head start" }));
     if (state.sentTo) done(state.sentTo);
     else {
@@ -397,12 +401,12 @@ const OPTIONS = {
         h("label", { class: "lead__label", for: "lead-email", text: "Your email" }),
         h("input", { id: "lead-email", class: "qinput", type: "email", name: "email", required: "", autocomplete: "email", placeholder: "you@example.com" }),
         h("label", { class: "lead__check" },
-          h("input", { type: "checkbox", name: "wantsEstimate", checked: "" }),
-          h("span", { text: "Add a budget estimate" })),
+          h("input", { type: "checkbox", name: "wantsContact" }),
+          h("span", { text: "I'd like Leontien to reach out personally (optional)" })),
         h("input", { class: "lead__hp", type: "text", name: "website", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" }),
-        h("button", { class: "btn btn--primary", type: "submit", text: "Email me my page" }),
+        h("button", { class: "btn btn--primary", type: "submit", text: "Email me my overview" }),
         h("p", { class: "lead__msg", role: "status" }),
-        h("p", { class: "panel__small", text: "We send you this page and Leontien reaches out personally. Your email is used for nothing else." }));
+        h("p", { class: "panel__small", text: "We only use your email to send your overview, and to reach out if you ask us to." }));
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const msg = form.querySelector(".lead__msg"), btn = form.querySelector("button");
@@ -413,18 +417,18 @@ const OPTIONS = {
         let ok = false, err = "";
         try {
           const r = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, name: state.name || "", wantsEstimate: field("wantsEstimate").checked, website: field("website").value, slots: state.slots }) });
+            body: JSON.stringify({ email, name: state.name || "", wantsContact: field("wantsContact").checked, website: field("website").value, slots: state.slots }) });
           ok = r.ok; if (!ok) err = (await r.json().catch(() => ({}))).error || "";
         } catch { err = "network"; }
-        if (ok) { state.sentTo = email; save(); done(email); return; }
+        if (ok) { state.sentTo = email; state.wantsContact = field("wantsContact").checked; save(); done(email); return; }
         btn.disabled = false;
         msg.textContent = err === "bad_email" ? "Please check your email address."
           : "Sorry, we couldn't send this right now. Please try again later, or message us on Facebook.";
       });
       YEP.put(card,
         h("img", { class: "avatar avatar--lg", src: OWNER.photo, alt: "" }),
-        h("h1", { text: `Where should I send it${state.name ? ", " + state.name : ""}?` }),
-        h("p", { text: `Your page with all ${total} topics and their links. I'll also reach out personally to talk it through.` }),
+        h("h1", { text: `Where should I send your overview${state.name ? ", " + state.name : ""}?` }),
+        h("p", { text: `An initial overview of ${overviewOf()}, with all ${total} things we picked for you and where to read more.` }),
         form);
     }
     return h("div", { class: "container send" },

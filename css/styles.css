@@ -894,3 +894,4 @@ body.is-answering #site-footer { display: none; }
   .head-strip .btn { align-self: stretch; text-align: center; }
   .send-card { padding: var(--space-5); }
 }
+.head-lead { margin: 0 0 -8px; font-family: var(--font-heading); font-size: 1.25rem; color: var(--color-primary-dark); }

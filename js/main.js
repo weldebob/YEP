@@ -136,7 +136,7 @@ const YEP = {
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   },
   // A snippet of the site, as a card.
-  snippetCard(s, { big = false } = {}) {
+  snippetCard(s, { big = false, link = true } = {}) {
     const { h } = YEP;
     return h("article", { class: big ? "snip snip--big" : "snip" },
       big ? h("span", { class: "snip__icon" }, YEP.svg(YEP.ICONS[s.icon] || YEP.ICONS.map)) : null,
@@ -144,7 +144,7 @@ const YEP = {
         h("span", { class: "snip__section", text: s.section }),
         h("h3", { text: s.title }),
         h("p", { text: s.excerpt }),
-        h("a", { href: s.url.replace(/^\//, ""), class: "snip__link", text: "Open this section →" })));
+        link ? h("a", { href: s.url.replace(/^\//, ""), class: "snip__link", text: "Open this section →" }) : null));
   },
   // Leontien's own words (approved for the preview; see facts/facts.md).
   founderCard() {
