@@ -15,7 +15,7 @@ test("cleanLead accepts a normal address and rejects junk", () => {
 test("visitor email is built from the answers only and escapes HTML", () => {
   const lead = cleanLead({ email: "a@x.nl", name: "<b>Ann</b>" }); // < and > are stripped from names
   const m = visitorEmail(slots, lead);
-  assert.match(m.subject, /^Your move:/);
+  assert.match(m.subject, /^Your page from Your Expat Partner: /);
   assert.ok(!m.html.includes("<b>"));
   assert.ok(m.text.startsWith("Hi b Ann /b,"));
   assert.ok(m.text.includes("8 and 11"));
