@@ -53,6 +53,10 @@ function renderHeader() {
 
 function renderFooter() {
   const year = new Date().getFullYear();
+  // Social profiles. Add the Facebook page's address here once known.
+  const SOCIAL = [
+    { label: "Leontien on LinkedIn", href: "https://www.linkedin.com/in/leontienvisser-02864a2a" },
+  ];
   document.getElementById("site-footer").innerHTML = `
     <footer class="site-footer">
       <div class="container">
@@ -75,6 +79,7 @@ function renderFooter() {
               <li><a href="mailto:info@yourexpatpartner.com">info@yourexpatpartner.com</a></li>
               <li>Atlanta, Georgia, USA</li>
               <li>Amsterdam · The Hague · Rotterdam · Utrecht</li>
+              ${SOCIAL.map(l => `<li><a href="${l.href}" target="_blank" rel="noopener">${l.label}</a></li>`).join("")}
             </ul>
           </div>
         </div>
