@@ -122,4 +122,4 @@ These apply to both Atlanta and the Netherlands.
 
 - [approved] It only answers questions. It never books, schedules, sends email or takes payment. (Set by Bob in the rebuild brief.)
 - [approved] It never gives legal, tax, immigration or medical advice; it points to the contact page instead.
-- [draft] Home intro line "We've done it ourselves, with a family." (W1 opening, 2026-12-20). Not shown until Leontien okays it.
+- [approved] Home intro line "We've done it ourselves, with a family." (Leontien okayed it via Bob, 2026-12-20.)
