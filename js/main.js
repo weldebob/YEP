@@ -175,7 +175,7 @@ const YEP = {
         const doc = new DOMParser().parseFromString(await (await fetch(file)).text(), "text/html");
         const sec = id ? doc.getElementById(id) : doc.querySelector("main") || doc.body;
         const body = sec.querySelector(".container") || sec;
-        body.querySelectorAll("script, .btn, img, form").forEach((n) => n.remove());
+        body.querySelectorAll("script, .btn, img, svg, figure, form, .split__image").forEach((n) => n.remove());
         body.querySelectorAll("a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
         const content = YEP.h("div", { class: "peek__content" });
         content.append(...[...body.childNodes].map((n) => document.importNode(n, true)));

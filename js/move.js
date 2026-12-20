@@ -62,6 +62,9 @@ const OPTIONS = {
     if (s.who.length) out.push(s.who.map((w) => OPTIONS.who[w]).join(", ") + (s.kids_ages ? ` (${s.kids_ages})` : ""));
     return out.length ? h("div", { class: "answered" }, out.map((t) => h("span", { text: t }))) : null;
   }
+  // Each reply gets its own heading, so the notes don't all read the same.
+  const LABELS = { destination: "Good to know", timing: "Worth knowing", who: "From experience" };
+  const gtkLabel = (step) => LABELS[step] || "Good to know";
   function gtkCard(step) {
     const el = h("div", { class: "gtk", "data-gtk": step });
     fillGtk(el, step);
@@ -72,13 +75,13 @@ const OPTIONS = {
     el.replaceChildren();
     if (g?.loading) {
       el.classList.add("is-loading");
-      el.append(h("span", { class: "gtk__label", text: "Good to know" }), h("span", { class: "skeleton" }), h("span", { class: "skeleton skeleton--short" }));
+      el.append(h("span", { class: "gtk__label", text: gtkLabel(step) }), h("span", { class: "skeleton" }), h("span", { class: "skeleton skeleton--short" }));
       return;
     }
     el.classList.remove("is-loading");
     if (!g?.note?.text) { el.hidden = true; return; }
     el.hidden = false;
-    el.append(h("span", { class: "gtk__label", text: "Good to know" }), h("p", { text: g.note.text }));
+    el.append(h("span", { class: "gtk__label", text: gtkLabel(step) }), h("p", { text: g.note.text }));
     if (g.note.link) el.append(YEP.peek(g.note.link));
     if (step === "destination" && state.slots.destination === "nl" && !state.slots.employer) el.append(cityPicker());
   }
@@ -128,7 +131,7 @@ const OPTIONS = {
     const at = (i) => ({ style: REDUCE ? null : `animation-delay:${300 + 700 * i}ms` });
     const card = h("div", { class: "gtk rise" },
       h("div", { class: "gtk__from" }, avatar(), h("span", { text: signature() })),
-      h("span", { class: "gtk__label", text: "Good to know" }),
+      h("span", { class: "gtk__label", text: gtkLabel(step) }),
       h("p", {}, sentences.map((t, i) => h("span", { class: "fade", ...at(i), text: t.trim() + " " }))));
     const n = sentences.length;
     if (note.link) { const pk = YEP.peek(note.link, "fade"); if (!REDUCE) pk.style.animationDelay = `${300 + 700 * n}ms`; card.append(pk); }
