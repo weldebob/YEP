@@ -9,14 +9,14 @@ export default async function handler(req, res) {
   const history = cleanHistory(req.body?.messages ?? [{ role: "user", content: req.body?.question }]);
   if (!history) return res.status(400).json({ error: "Send messages ending with the visitor's question" });
 
-  const extra = { contact_url: contactUrl(), contact_email: SITE.contactEmail };
+  const extra = { contact_url: contactUrl() };
   try {
     return res.status(200).json({ ...(await answer(history, req.body?.context)), ...extra });
   } catch (error) {
     const status = error instanceof Anthropic.RateLimitError ? 429 : 502;
     console.error("ask failed", error instanceof Anthropic.APIError ? `${error.status} ${error.message}` : error);
     return res.status(status).json({
-      answer: `Sorry, I can't answer right now. Please use ${contactUrl()} or write to ${SITE.contactEmail}.`,
+      answer: `Sorry, I can't answer right now. Answer the four quick questions at ${contactUrl()} and leave your email at the end, and Leontien will reach out.`,
       known: false,
       links: [],
       snippets: [],

@@ -77,7 +77,6 @@ function renderFooter() {
           <div>
             <h4>Contact</h4>
             <ul>
-              <li><a href="mailto:info@yourexpatpartner.com">info@yourexpatpartner.com</a></li>
               <li>Atlanta, Georgia, USA</li>
               <li>Amsterdam · The Hague · Rotterdam · Utrecht</li>
               ${SOCIAL.map(l => `<li><a href="${l.href}" target="_blank" rel="noopener">${l.label}</a></li>`).join("")}
@@ -153,9 +152,6 @@ const YEP = {
       h("blockquote", { text: "I started Your Expat Partner after our own family's move abroad. What I love is the people: helping them with what we once struggled with and learned to overcome. Above all, I love finding the right fit between a family and a place, from the home to the right school for the kids. As a realtor who has also done home staging, that's where my heart is. I don't do this alone: a small team works with me." }),
       h("figcaption", {}, h("img", { class: "avatar", src: "images/leontien.jpg", alt: "" }),
         h("span", {}, h("strong", { text: "Leontien" }), " · founder of Your Expat Partner")));
-  },
-  mailto(req, email = "info@yourexpatpartner.com") {
-    return `mailto:${email}?subject=${encodeURIComponent(req.subject)}&body=${encodeURIComponent(req.body)}`;
   },
   // Open the answer page for a question. The question goes in the #fragment, so it never reaches a server log.
   ask(q) {

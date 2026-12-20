@@ -1,7 +1,7 @@
 // POST /api/move
 //   {slots, step: "destination"|"timing"|"who"}  -> {good_to_know: {text, link} | null}
 //   {slots}                                      -> the "Your adventure" page
-// Read-only: nothing is stored or sent. The budget email opens in the visitor's own mail app.
+// Read-only: nothing is stored or sent here. A visitor who wants their page by email uses /api/lead.
 import Anthropic from "@anthropic-ai/sdk";
 import { cleanSlots, goodToKnow, adventure } from "../lib/move.js";
 

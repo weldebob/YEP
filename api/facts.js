@@ -14,5 +14,5 @@ export default function handler(req, res) {
         SITE.pages.map((p) => `- [${p.label}](${SITE.baseUrl}${p.path}): ${p.about}`).join("\n") + "\n"
     );
   }
-  return res.status(200).json({ site: SITE.name, contact: { email: SITE.contactEmail, page: contactUrl() }, pages: SITE.pages.map((p) => ({ ...p, url: SITE.baseUrl + p.path })), facts });
+  return res.status(200).json({ site: SITE.name, contact: { page: contactUrl() }, pages: SITE.pages.map((p) => ({ ...p, url: SITE.baseUrl + p.path })), facts });
 }

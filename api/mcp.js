@@ -52,7 +52,7 @@ function callTool(name, args = {}) {
     return SITE.pages.map((p) => `- ${p.label}: ${SITE.baseUrl}${p.path} (${p.about})`).join("\n");
   }
   if (name === "get_contact") {
-    return `Email: ${SITE.contactEmail}\nContact page: ${contactUrl()}\nNo phone number is published. YEP replies within a couple of days.`;
+    return `To get in touch: answer the four quick questions at ${contactUrl()} and leave your email at the end; Leontien reaches out personally.\nNo email address or phone number is published.`;
   }
   return null;
 }

@@ -5,8 +5,8 @@ import { toLinks } from "../lib/answer.js";
 import { SITE } from "../lib/site.js";
 
 test("only listed pages become links, at most 2, no repeats", () => {
-  const out = toLinks(["/services.html#netherlands", "https://evil.example", "/services.html#netherlands", "/contact.html", "/about.html#story"]);
-  assert.deepEqual(out.map((l) => l.url), ["/services.html#netherlands", "/contact.html"]);
+  const out = toLinks(["/services.html#netherlands", "https://evil.example", "/services.html#netherlands", "/index.html#start", "/about.html#story"]);
+  assert.deepEqual(out.map((l) => l.url), ["/services.html#netherlands", "/index.html#start"]);
 });
 
 test("every listed page points at an anchor that exists", () => {

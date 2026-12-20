@@ -17,10 +17,9 @@ test("held client names never reach the served facts", () => {
   for (const name of ["KLM", "OMP", "Ortec"]) assert.ok(!served.includes(name), name);
 });
 
-test("contact email is the confirmed one", () => {
+test("no email address is served while the domain is down", () => {
   const served = approvedFacts(md).map((f) => f.text).join("\n");
-  assert.ok(served.includes("info@yourexpatpartner.com"));
-  assert.ok(!served.includes("hello@yourexpatpartner.us"));
+  assert.ok(!/[\w.+-]+@[\w-]+\.[\w.]+/.test(served));
 });
 
 test("price questions stay attached to their fact", () => {

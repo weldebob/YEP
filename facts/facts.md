@@ -91,13 +91,13 @@ These apply to both Atlanta and the Netherlands.
 - [approved] Step 1, Listen: a first conversation about the family, the timeline and what matters most. No commitment.
 - [approved] Step 2, Plan: a plan covering paperwork, housing, schools, healthcare and day-one details.
 - [approved] Step 3, Support: in-person coaching through arrival, settling in and the first months.
-- [approved] To start: send a note through the contact page with your name, email, when you're moving and a little about your move.
+- [approved] To start: answer the four quick questions on the home page and leave your email at the end. We send you your page, and Leontien reaches out personally. (Bob, 2026-12-20)
 - [approved] YEP replies within a couple of days.
 
 ### Pricing
 
 - [approved] Pricing depends on the situation. YEP sends a budget estimate by email after a few questions.
-- [approved] How the assistant handles a price question. It can't send email itself, so it asks these questions, then offers a contact link with the answers already filled in; the visitor presses Send:
+- [approved] How the assistant handles a price question. It points the visitor to the four quick questions on the home page; at the end they leave their email and Leontien follows up with a budget estimate. The questions cover:
   1. Where are you moving: Atlanta area, the Netherlands, or from the Netherlands to the US?
   2. When are you moving?
   3. Who is moving (adults, children and their ages)?
@@ -106,7 +106,7 @@ These apply to both Atlanta and the Netherlands.
 
 ## 5. Contact
 
-- [approved] Email: info@yourexpatpartner.com
+- [held] Email: info@yourexpatpartner.com (hidden 2026-12-20: the .com domain has expired. No email address is shown on the site for now.)
 - [approved] Contact page: /contact.html
 - [approved] No phone number is published.
 

@@ -37,8 +37,8 @@
           t.q === activeQ ? h("strong", { text: t.q }) : h("a", { href: "#q=" + encodeURIComponent(t.q), text: t.q }))))) : null,
       h("div", { class: "panel panel--dark" },
         h("h2", { text: "Ready to talk?" }),
-        h("p", { text: "Send a note with when you're moving and a little about your move. We reply within a couple of days." }),
-        h("a", { href: "contact.html", class: "btn btn--primary", text: "Get in touch" })),
+        h("p", { text: "Answer four quick questions and leave your email at the end. Leontien reaches out personally." }),
+        h("a", { href: "index.html#start", class: "btn btn--primary", text: "Tell us about your move" })),
       h("p", { class: "panel__small", text: "Answers come only from what Your Expat Partner has published. We don't give legal, tax, immigration or medical advice." }),
       turns.length ? h("button", { type: "button", class: "linkish", text: "Clear my questions", onclick: () => { turns = []; save(); location.hash = ""; render(); } }) : null);
   }
@@ -61,7 +61,6 @@
         h("p", { class: "eyebrow", text: "You asked" }),
         h("h1", { class: "asked-q", text: `“${q}”` }),
         h("div", { class: "answer-text" }, r.answer.split(/\n{2,}/).map((para) => h("p", { text: para }))),
-        r.price_request ? h("a", { class: "btn btn--primary", href: YEP.mailto(r.price_request, r.contact_email), text: "Email this to us" }) : null,
         r.snippets?.length ? h("div", {},
           h("h2", { class: "label", text: "From our site" }),
           h("div", { class: "snip-grid snip-grid--2" }, r.snippets.map((s) => YEP.snippetCard(s)))) : null,
@@ -97,7 +96,7 @@
       r = await res.json();
       if (!res.ok) r.known = undefined;
     } catch {
-      r = { answer: "Sorry, I can't answer right now. Please get in touch through the contact page or at info@yourexpatpartner.com.", links: [{ label: "Contact us", url: "/contact.html" }], snippets: [], follow_ups: [] };
+      r = { answer: "Sorry, I can't answer right now. Answer the four quick questions and leave your email at the end, and Leontien will reach out.", links: [{ label: "Tell us about your move", url: "/index.html#start" }], snippets: [], follow_ups: [] };
     }
     if (current() !== q) return; // the visitor moved on
     if (r.known !== undefined) { turns.push({ q, r }); save(); }

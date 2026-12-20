@@ -292,7 +292,6 @@ const OPTIONS = {
       atlanta: "Where we help",
       "nl-us": "Heading the other way",
     }[s.destination] || "Where we help";
-    const mailto = YEP.mailto(p.price_request);
     return [
       h("section", { class: "adv-hero" }, h("div", { class: "container adv-hero__inner" },
         h("div", {},
@@ -319,15 +318,52 @@ const OPTIONS = {
               h("li", {}, h("strong", { text: "1. Listen" }), h("span", { text: "A first conversation about your family, your timeline and what matters most. No commitment." })),
               h("li", {}, h("strong", { text: "2. Plan" }), h("span", { text: "A plan covering paperwork, housing, schools, healthcare and day-one details." })),
               h("li", {}, h("strong", { text: "3. Support" }), h("span", { text: "In-person coaching through arrival, settling in and the first months." })))),
-          h("div", { class: "panel panel--warm" },
-            h("h2", { text: "Want a budget estimate?" }),
-            h("p", { text: "Send us this page as an email. We reply within a couple of days." }),
-            h("a", { href: mailto, class: "btn btn--primary", text: "Email this to us" }),
-            h("p", { class: "panel__small", text: "Opens in your own mail app. You press Send. Nothing is saved here." })),
+          leadPanel(),
           h("div", { class: "panel" },
             h("h2", { class: "label", text: "Your answers" }),
             h("dl", { class: "answers" }, p.answers.flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { text: v })]))))),
     ];
+  }
+
+  // At the end: the visitor leaves their email, gets this page by email, and Leontien gets a note.
+  function leadPanel() {
+    const panel = h("div", { class: "panel panel--warm lead", id: "lead" });
+    const form = h("form", { class: "lead__form", novalidate: "" },
+      h("label", { class: "lead__label", for: "lead-email", text: "Your email" }),
+      h("input", { id: "lead-email", class: "qinput", type: "email", name: "email", required: "", autocomplete: "email", placeholder: "you@example.com" }),
+      h("label", { class: "lead__label", for: "lead-name", text: "Your name (optional)" }),
+      h("input", { id: "lead-name", class: "qinput", type: "text", name: "name", autocomplete: "name", maxlength: "80" }),
+      h("label", { class: "lead__check" },
+        h("input", { type: "checkbox", name: "wantsEstimate", checked: "" }),
+        h("span", { text: "I'd also like a budget estimate" })),
+      h("input", { class: "lead__hp", type: "text", name: "website", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" }),
+      h("button", { class: "btn btn--primary", type: "submit", text: "Email me my page" }),
+      h("p", { class: "lead__msg", role: "status" }),
+      h("p", { class: "panel__small", text: "We send you this page and Leontien reaches out personally. Your email is used for nothing else." }));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = form.querySelector(".lead__msg"), btn = form.querySelector("button");
+      const field = (n) => form.querySelector(`[name="${n}"]`);
+      const email = field("email").value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "Please check your email address."; field("email").focus(); return; }
+      btn.disabled = true; msg.textContent = "Sending…";
+      let ok = false, err = "";
+      try {
+        const r = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, name: field("name").value, wantsEstimate: field("wantsEstimate").checked, website: field("website").value, slots: state.slots }) });
+        ok = r.ok; if (!ok) err = (await r.json().catch(() => ({}))).error || "";
+      } catch { err = "network"; }
+      if (ok) {
+        YEP.put(panel, h("h2", { text: "On its way" }),
+          h("p", { text: `We've sent your page to ${email}. Leontien will reach out personally within a couple of days.` }));
+        return;
+      }
+      btn.disabled = false;
+      msg.textContent = err === "bad_email" ? "Please check your email address."
+        : "Sorry, we couldn't send this right now. Please try again later, or message us on Facebook.";
+    });
+    YEP.put(panel, h("h2", { text: "Get this page by email" }), h("p", { text: "Leave your email and we'll send you your page. Leontien will reach out personally." }), form);
+    return panel;
   }
 
   // Leontien's handwritten notes beside matching cards (idea 2). Cut down from her approved words.
