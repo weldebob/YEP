@@ -773,3 +773,7 @@ body.is-answering #site-footer { display: none; }
   .livepv__strip strong { color: #f2a989; }
 }
 @media (prefers-reduced-motion: reduce) { .slot--dest.is-filled, .pv-slot.is-filled { animation: none; } }
+
+/* ----- W1: "we" opening, Leontien on the question card ------- */
+.qcard__hint { display: inline-flex; align-items: center; gap: var(--space-2); }
+.qcard__face { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
