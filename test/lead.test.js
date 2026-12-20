@@ -40,3 +40,8 @@ test("email links point at the live .com site", () => {
   assert.ok(m.text.includes("https://www.yourexpatpartner.com/"));
   assert.ok(!m.text.includes("yourexpatpartner.us"));
 });
+
+test("visitor email subject doesn't repeat 'Your move'", () => {
+  const m = visitorEmail(slots, cleanLead({ email: "a@b.co" }));
+  assert.ok(!/Your move:.*Your move/i.test(m.subject), m.subject);
+});
