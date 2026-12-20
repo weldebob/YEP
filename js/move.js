@@ -23,7 +23,7 @@ const OPTIONS = {
   function load() {
     try { return JSON.parse(sessionStorage.getItem(KEY)) || fresh(); } catch { return fresh(); }
   }
-  function fresh() { return { slots: { who: [], needs: [] }, gtk: {}, page: null, pageFor: "" }; }
+  function fresh() { return { slots: { who: [], needs: [] }, gtk: {}, page: null, pageFor: "", name: "", nameSkipped: false }; }
   function save() { sessionStorage.setItem(KEY, JSON.stringify(state)); }
   const sig = (o) => JSON.stringify(o);
 
@@ -84,6 +84,7 @@ const OPTIONS = {
     el.append(h("span", { class: "gtk__label", text: gtkLabel(step) }), h("p", { text: g.note.text }));
     if (g.note.link) el.append(YEP.peek(g.note.link));
     if (step === "destination" && state.slots.destination === "nl" && !state.slots.employer) el.append(cityPicker());
+    if (step === "destination" && !state.slots.employer) el.append(namePicker());
   }
   // ---------- The Good to know reply, played in order (design D1-Motion) ----------
   // Who signs the notes. Placeholder until the owner approves her first name and photo.
@@ -141,6 +142,12 @@ const OPTIONS = {
       if (!REDUCE) more.style.animationDelay = `${300 + 700 * n}ms`;
       card.append(more);
     }
+    if (step === "destination" && !state.slots.employer) {
+      const nm = namePicker();
+      nm.classList.add("fade");
+      if (!REDUCE) nm.style.animationDelay = `${300 + 700 * n}ms`;
+      card.append(nm);
+    }
     return { card, length: 300 + 700 * n };
   }
 
@@ -160,6 +167,34 @@ const OPTIONS = {
     draw();
     return wrap;
   }
+  // Design R1: an optional first name after the first reply, used once in the next question and on the page.
+  const whenTitle = () => state.name ? `${state.name}, when are you moving?` : "When are you moving?";
+  function namePicker() {
+    const wrap = h("div", { class: "gtk__more namebox" });
+    const draw = () => {
+      const t = document.querySelector('h1[data-title="destination"]');
+      if (t) t.textContent = whenTitle();
+      if (state.name) return YEP.put(wrap, h("p", { class: "gtk__line" }, `Nice to meet you, ${state.name}. `,
+        h("button", { type: "button", class: "linkbtn", text: "Change", onclick: () => { state.name = ""; save(); draw(); } })));
+      if (state.nameSkipped) return wrap.replaceChildren();
+      const input = h("input", { class: "qinput", type: "text", maxlength: "40", autocomplete: "given-name", "aria-label": "Your first name", placeholder: "First name" });
+      const form = h("form", { class: "namebox__form", onsubmit: (e) => {
+        e.preventDefault();
+        const v = input.value.replace(/[<>\r\n]/g, "").trim().slice(0, 40);
+        if (!v) { input.focus(); return; }
+        state.name = v; save(); draw();
+      } },
+        input,
+        h("button", { type: "submit", class: "btn btn--primary", text: "That's me" }),
+        h("button", { type: "button", class: "linkbtn", text: "Skip", onclick: () => { state.nameSkipped = true; save(); draw(); } }));
+      YEP.put(wrap,
+        h("p", { class: "qgroup__label", text: "By the way, what should I call you?" }),
+        form,
+        h("p", { class: "namebox__hint", text: "Just so your page can say hello. We don't keep it." }));
+    };
+    draw();
+    return wrap;
+  }
   function choiceButton(label, selected, onclick) {
     return h("button", { type: "button", class: "pill" + (selected ? " is-selected" : ""), "aria-pressed": selected ? "true" : "false", onclick, text: label });
   }
@@ -167,7 +202,7 @@ const OPTIONS = {
   function screen({ n, title, body, step, said, next, back, multi, cont = "Continue" }) {
     const q = h("div", { class: "qblock" },
       h("p", { class: "qscreen__count", text: `Question ${n} of 4` }),
-      h("h1", { text: title }),
+      h("h1", { text: title, "data-title": step }),
       body,
       multi ? h("a", { href: next, class: "btn btn--primary qscreen__continue", text: cont }) : null,
       h("a", { href: next, class: "qscreen__skipq", text: "Skip this question" }));
@@ -185,7 +220,7 @@ const OPTIONS = {
     const s = state.slots;
     const body = h("div", { class: "pills pills--grid" }, Object.entries(OPTIONS.timings).map(([k, v]) =>
       choiceButton(v, s.timing === k, () => { s.timing = k; save(); location.hash = "#who"; })));
-    return screen({ n: 2, title: "When are you moving?", body, step: "destination", said: saidWhere(), next: "#who", back: "index.html" });
+    return screen({ n: 2, title: whenTitle(), body, step: "destination", said: saidWhere(), next: "#who", back: "index.html" });
   }
   const saidWhere = () => state.slots.destination
     ? (state.slots.city ? `${OPTIONS.destinations[state.slots.destination]}, ${OPTIONS.cities[state.slots.city]}` : OPTIONS.destinations[state.slots.destination]) : "";
@@ -288,131 +323,114 @@ const OPTIONS = {
     return wrap;
   }
 
-  function adventure(p) {
+  // Where the page is about, for the headline.
+  function placeName() {
     const s = state.slots;
-    const extrasTitle = s.employer ? "Good to know" : {
-      nl: "Things families moving to the Netherlands also need",
-      atlanta: "Where we help",
-      "nl-us": "Heading the other way",
-    }[s.destination] || "Where we help";
-    const [first, ...rest] = p.cards;
-    const hidden = [...rest, ...p.extras];
-    // Everything after the first card waits in the email; it opens here too once they've asked for it.
-    const lockedArea = h("div", { class: "locked" });
-    const showAll = () => YEP.put(lockedArea,
-      rest.length ? h("div", { class: "snip-stack" }, rest.map((c) => withMarginNote(YEP.snippetCard(c, { big: true }), c.id))) : null,
-      p.extras.length ? h("h2", { class: "label", text: extrasTitle }) : null,
-      p.extras.length ? h("div", { class: "snip-grid" }, p.extras.map((c) => YEP.snippetCard(c))) : null);
-    if (state.sentTo) showAll();
-    else if (hidden.length) YEP.put(lockedArea,
-      h("p", { class: "locked__head" }, h("strong", { text: `${hidden.length} more for your move` }), " · in your email"),
-      h("ul", { class: "locked__list" }, hidden.map((c) => h("li", {}, h("span", { class: "locked__lock", "aria-hidden": "true", text: "🔒" }), h("span", { text: c.title })))),
-      h("a", { class: "locked__cta", href: "#lead", text: "Send me the full page ↑" }));
-    adventure.showAll = showAll;
-    return [
-      h("section", { class: "adv-hero" }, h("div", { class: "container adv-hero__inner" },
-        h("div", {},
-          h("p", { class: "eyebrow", text: "Your adventure" }),
-          h("h1", { text: p.headline }),
-          p.intro ? h("p", { class: "adv-hero__intro", text: p.intro }) : null),
-        h("a", { href: s.employer ? "#employer" : "#when", class: "adv-hero__change", text: "Change my answers" }))),
-      h("div", { class: "container adv-grid" },
-        h("div", { class: "adv-main" },
-          s.employer && s.employer.services.length ? h("ul", { class: "checklist" }, s.employer.services.map((k) => h("li", { text: OPTIONS.employerServices[k] }))) : null,
-          leadPanel(p),
-          h("h2", { class: "label", text: "A preview of your page" }),
-          first ? withMarginNote(YEP.snippetCard(first, { big: true }), first.id) : null,
-          lockedArea,
-          p.follow_ups?.length ? h("div", { class: "followups" },
-            h("h2", { class: "label", text: "People also ask next" }),
-            h("div", { class: "pills" }, p.follow_ups.map((q) => h("a", { class: "pill", href: "ask.html#q=" + encodeURIComponent(q), text: q })))) : null,
-          askForm()),
-        h("aside", { class: "adv-aside" },
-          YEP.founderCard(),
-          h("div", { class: "panel" },
-            h("h2", { class: "label", text: "How it would go" }),
-            h("ol", { class: "steps" },
-              h("li", {}, h("strong", { text: "1. Listen" }), h("span", { text: "A first conversation about your family, your timeline and what matters most. No commitment." })),
-              h("li", {}, h("strong", { text: "2. Plan" }), h("span", { text: "A plan covering paperwork, housing, schools, healthcare and day-one details." })),
-              h("li", {}, h("strong", { text: "3. Support" }), h("span", { text: "In-person coaching through arrival, settling in and the first months." })))),
-          h("div", { class: "panel" },
-            h("h2", { class: "label", text: "Your answers" }),
-            h("dl", { class: "answers" }, p.answers.flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { text: v })]))))),
-    ];
+    if (s.employer) return "";
+    if (s.destination === "nl") return s.city && s.city !== "elsewhere" ? OPTIONS.cities[s.city] : "the Netherlands";
+    return { atlanta: "the Atlanta area", "nl-us": "the United States" }[s.destination] || "";
   }
+  const topicsOf = (p) => [...p.cards, ...p.extras];
 
-  // At the end: the visitor leaves their email, gets this page by email, and Leontien gets a note.
-  function leadPanel(p) {
-    const panel = h("div", { class: "lead lead--main", id: "lead" });
-    const count = p.cards.length + p.extras.length;
-    if (state.sentTo) return YEP.put(panel, h("h2", { text: "Your page is on its way" }),
-      h("p", { text: `We sent it to ${state.sentTo}. Leontien will reach out personally within a couple of days.` }));
-    const form = h("form", { class: "lead__form", novalidate: "" },
-      h("label", { class: "lead__label", for: "lead-email", text: "Your email" }),
-      h("input", { id: "lead-email", class: "qinput", type: "email", name: "email", required: "", autocomplete: "email", placeholder: "you@example.com" }),
-      h("label", { class: "lead__label", for: "lead-name", text: "Your name (optional)" }),
-      h("input", { id: "lead-name", class: "qinput", type: "text", name: "name", autocomplete: "name", maxlength: "80" }),
-      h("label", { class: "lead__check" },
-        h("input", { type: "checkbox", name: "wantsEstimate", checked: "" }),
-        h("span", { text: "I'd also like a budget estimate" })),
-      h("input", { class: "lead__hp", type: "text", name: "website", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" }),
-      h("button", { class: "btn btn--primary", type: "submit", text: "Email me my page" }),
-      h("p", { class: "lead__msg", role: "status" }),
-      h("p", { class: "panel__small", text: "We send you this page and Leontien reaches out personally. Your email is used for nothing else." }));
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const msg = form.querySelector(".lead__msg"), btn = form.querySelector("button");
-      const field = (n) => form.querySelector(`[name="${n}"]`);
-      const email = field("email").value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "Please check your email address."; field("email").focus(); return; }
-      btn.disabled = true; msg.textContent = "Sending…";
-      let ok = false, err = "";
-      try {
-        const r = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, name: field("name").value, wantsEstimate: field("wantsEstimate").checked, website: field("website").value, slots: state.slots }) });
-        ok = r.ok; if (!ok) err = (await r.json().catch(() => ({}))).error || "";
-      } catch { err = "network"; }
-      if (ok) {
-        state.sentTo = email; save();
-        YEP.put(panel, h("h2", { text: "Your page is on its way" }),
-          h("p", { text: `We sent it to ${email}. Leontien will reach out personally within a couple of days. Here's the rest of your page.` }));
-        adventure.showAll?.();
-        return;
-      }
-      btn.disabled = false;
-      msg.textContent = err === "bad_email" ? "Please check your email address."
-        : "Sorry, we couldn't send this right now. Please try again later, or message us on Facebook.";
-    });
-    YEP.put(panel,
-      h("p", { class: "eyebrow", text: "Your move page is ready" }),
-      h("h2", { text: "Get your full page by email" }),
-      h("p", { text: `Below is a preview. Your full page has all ${count} topics we picked for your move, with links, and Leontien reaches out personally to talk it through.` }),
-      form);
-    return panel;
-  }
-
-  // Leontien's handwritten notes beside matching cards (idea 2). Cut down from her approved words.
+  // Leontien's handwritten notes under a matching card (idea 2). Cut down from her approved words.
   const MARGIN_NOTES = {
     schools: "Finding the right school for the kids is where my heart is.\u00a0—\u00a0L.",
     housing: "I've been a realtor and staged homes. I'll walk the neighbourhoods with you.\u00a0—\u00a0L.",
   };
-  function withMarginNote(card, id) {
+  function marginNote(id) {
     const text = MARGIN_NOTES[id];
-    if (!text) return card;
-    card.classList.add("snip--noted");
-    card.append(h("aside", { class: "margin-note" },
-      YEP.svg('<path d="M20 4c-6 1-11 5-13 12"/><path d="M4 13l3 4 4-2"/>', 28),
-      h("span", { text })));
-    return card;
+    return text ? h("aside", { class: "margin-note margin-note--under" },
+      YEP.svg('<path d="M20 4c-6 1-11 5-13 12"/><path d="M4 13l3 4 4-2"/>', 28), h("span", { text })) : null;
   }
 
-  function askForm() {
-    const input = h("input", { type: "text", class: "qinput", placeholder: "Anything else you'd like to know?", "aria-label": "Ask anything else" });
-    return h("form", { class: "askline", onsubmit: (e) => {
-      e.preventDefault();
-      const q = input.value.trim();
-      if (q) YEP.ask(q);
-    } }, input, h("button", { type: "submit", class: "btn btn--primary", text: "Ask" }));
+  // Step 1 (design R2): your head start. Three topics and one button; the rest comes by email.
+  function adventure(p) {
+    const s = state.slots, all = topicsOf(p);
+    const sent = !!state.sentTo;
+    const shown = sent ? all : all.slice(0, 3);
+    const more = all.length - 3;
+    const place = placeName();
+    const headline = s.employer
+      ? (state.name ? `${state.name}, here's your team's head start.` : "Here's your team's head start.")
+      : `${state.name ? state.name + ", here's" : "Here's"} your head start${place ? " in " + place : ""}.`;
+    const col = (c, i) => h("div", { class: "head-col" }, YEP.snippetCard(c), i === 0 ? marginNote(c.id) : null);
+    return [
+      h("section", { class: "adv-hero" }, h("div", { class: "container" },
+        h("p", { class: "eyebrow", text: "Your head start" }),
+        h("h1", { text: headline }),
+        p.intro ? h("p", { class: "adv-hero__intro", text: p.intro }) : null,
+        h("div", { class: "head-chips" },
+          p.answers.filter(([, v]) => v && v !== "Not said").map(([, v]) => h("span", { class: "head-chip", text: v })),
+          h("a", { href: s.employer ? "#employer" : "#when", class: "head-chips__change", text: "Change" })))),
+      h("div", { class: "container head" },
+        h("div", { class: "head-grid" }, shown.map(col)),
+        sent
+          ? h("div", { class: "head-strip head-strip--sent" },
+              h("img", { class: "avatar", src: OWNER.photo, alt: "" }),
+              h("div", {}, h("h2", { text: "Your page is on its way" }),
+                h("p", { text: `We sent it to ${state.sentTo}. Leontien will reach out personally within a couple of days.` })))
+          : h("div", { class: "head-strip" },
+              h("img", { class: "avatar", src: OWNER.photo, alt: "" }),
+              h("div", { class: "head-strip__text" },
+                h("h2", { text: "Want the whole page, plus a chat with Leontien?" }),
+                h("p", { text: more > 0
+                  ? `${more} more topic${more === 1 ? "" : "s"} for your move, the links, and a budget estimate if you like.`
+                  : "Your page with its links, and a budget estimate if you like." })),
+              h("a", { href: "#send", class: "btn btn--primary", text: "Send me my page →" }))),
+    ];
+  }
+
+  // Step 2 (design R3): only the email. The visitor gets the page; Leontien gets a note.
+  function send() {
+    const p = state.page;
+    if (!p || state.pageFor !== sig(state.slots)) { location.replace("#result"); return h("div"); }
+    const total = topicsOf(p).length;
+    const card = h("div", { class: "send-card" });
+    const done = (email) => YEP.put(card,
+      h("img", { class: "avatar avatar--lg", src: OWNER.photo, alt: "" }),
+      h("h1", { text: "Your page is on its way" }),
+      h("p", { text: `We sent it to ${email}. I'll reach out personally within a couple of days.` }),
+      h("a", { href: "#result", class: "btn btn--primary", text: "Back to my head start" }));
+    if (state.sentTo) done(state.sentTo);
+    else {
+      const form = h("form", { class: "send-form", novalidate: "" },
+        h("label", { class: "lead__label", for: "lead-email", text: "Your email" }),
+        h("input", { id: "lead-email", class: "qinput", type: "email", name: "email", required: "", autocomplete: "email", placeholder: "you@example.com" }),
+        h("label", { class: "lead__check" },
+          h("input", { type: "checkbox", name: "wantsEstimate", checked: "" }),
+          h("span", { text: "Add a budget estimate" })),
+        h("input", { class: "lead__hp", type: "text", name: "website", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" }),
+        h("button", { class: "btn btn--primary", type: "submit", text: "Email me my page" }),
+        h("p", { class: "lead__msg", role: "status" }),
+        h("p", { class: "panel__small", text: "We send you this page and Leontien reaches out personally. Your email is used for nothing else." }));
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = form.querySelector(".lead__msg"), btn = form.querySelector("button");
+        const field = (n) => form.querySelector(`[name="${n}"]`);
+        const email = field("email").value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "Please check your email address."; field("email").focus(); return; }
+        btn.disabled = true; msg.textContent = "Sending…";
+        let ok = false, err = "";
+        try {
+          const r = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, name: state.name || "", wantsEstimate: field("wantsEstimate").checked, website: field("website").value, slots: state.slots }) });
+          ok = r.ok; if (!ok) err = (await r.json().catch(() => ({}))).error || "";
+        } catch { err = "network"; }
+        if (ok) { state.sentTo = email; save(); done(email); return; }
+        btn.disabled = false;
+        msg.textContent = err === "bad_email" ? "Please check your email address."
+          : "Sorry, we couldn't send this right now. Please try again later, or message us on Facebook.";
+      });
+      YEP.put(card,
+        h("img", { class: "avatar avatar--lg", src: OWNER.photo, alt: "" }),
+        h("h1", { text: `Where should I send it${state.name ? ", " + state.name : ""}?` }),
+        h("p", { text: `Your page with all ${total} topics and their links. I'll also reach out personally to talk it through.` }),
+        form);
+    }
+    return h("div", { class: "container send" },
+      h("a", { href: "#result", class: "send__back", text: "← Back to my head start" }),
+      card,
+      h("p", { class: "send__steps", text: "Listen · Plan · Support" }));
   }
 
   // ---------- Routing ----------
@@ -439,7 +457,7 @@ const OPTIONS = {
     // Ask for the Good to know note about the answer just given, before showing the next question.
     if (hash === "who" && state.slots.timing) fetchGoodToKnow("timing");
     if (hash === "mind" && state.slots.who.length) fetchGoodToKnow("who");
-    const view = { when, who, mind, employer, result }[hash] || (state.slots.destination ? when : null);
+    const view = { when, who, mind, employer, result, send }[hash] || (state.slots.destination ? when : null);
     if (!view) { location.replace("index.html"); return; }
     document.body.classList.toggle("is-answering", ["when", "who", "mind", "employer"].includes(location.hash.slice(1)) || view === when);
     root.replaceChildren(view());
