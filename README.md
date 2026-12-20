@@ -60,3 +60,26 @@ The whole visual system is defined as CSS custom properties in
 
 If you ever find yourself writing a color, font, or size inline,
 add a token first.
+
+## AI-first parts
+
+```
+facts/facts.md   The ONLY source of answers. Each fact is tagged
+                 [approved] [draft] [open] or [held]; only [approved] is served.
+lib/facts.js     Reads facts.md (generic, reusable for other sites).
+lib/answer.js    Answering core: Claude answers from approved facts only.
+lib/site.js      Site name, URL and contact email (the only site-specific file).
+api/ask.js       POST /api/ask: the Ask box on the home page (js/ask.js).
+api/mcp.js       /mcp: read-only MCP server so people's own assistants
+                 (Claude, ChatGPT) can read the approved facts.
+api/facts.js     /facts.json and /llms.txt for crawlers and assistants.
+vercel.json      Functions run in Frankfurt (fra1).
+```
+
+The assistant never books, sends or stores anything. A price question ends in a
+pre-filled email the visitor sends themselves.
+
+Vercel environment variables: `ANTHROPIC_API_KEY` (required), `ASK_MODEL`
+(optional, default `claude-opus-5-5`), `SITE_URL` (optional).
+
+Tests: `npm test`.
