@@ -15,7 +15,7 @@ test("cleanLead accepts a normal address and rejects junk", () => {
 test("visitor email is built from the answers only and escapes HTML", () => {
   const lead = cleanLead({ email: "a@x.nl", name: "<b>Ann</b>" }); // < and > are stripped from names
   const m = visitorEmail(slots, lead);
-  assert.match(m.subject, /^Your move:/);
+  assert.match(m.subject, /^Your overview from Your Expat Partner: /);
   assert.ok(!m.html.includes("<b>"));
   assert.ok(m.text.startsWith("Hi b Ann /b,"));
   assert.ok(m.text.includes("8 and 11"));
@@ -26,7 +26,7 @@ test("owner email names the visitor and their answers", () => {
   const m = ownerEmail(slots, cleanLead({ email: "a@x.nl", name: "Ann" }));
   assert.ok(m.subject.includes("Ann"));
   assert.ok(m.text.includes("Ann <a@x.nl>"));
-  assert.ok(m.text.includes("budget estimate"));
+  assert.ok(m.text.includes("only asked for the overview"));
 });
 
 test("no page shows an email address", () => {
@@ -39,4 +39,17 @@ test("email links point at the live .com site", () => {
   const m = visitorEmail(slots, cleanLead({ email: "a@x.nl" }));
   assert.ok(m.text.includes("https://www.yourexpatpartner.com/"));
   assert.ok(!m.text.includes("yourexpatpartner.us"));
+});
+
+test("visitor email subject doesn't repeat 'Your move'", () => {
+  const m = visitorEmail(slots, cleanLead({ email: "a@b.co" }));
+  assert.ok(!/Your move:.*Your move/i.test(m.subject), m.subject);
+});
+
+test("contact is opt-in and the owner note says so", () => {
+  assert.equal(cleanLead({ email: "a@x.nl" }).wantsContact, false);
+  const yes = ownerEmail(slots, cleanLead({ email: "a@x.nl", wantsContact: true }));
+  assert.match(yes.text, /reach out personally/);
+  const no = visitorEmail(slots, cleanLead({ email: "a@x.nl" }));
+  assert.ok(!/will reach out personally/.test(no.text));
 });

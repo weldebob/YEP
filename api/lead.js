@@ -1,4 +1,4 @@
-// POST /api/lead  {email, name?, wantsEstimate?, slots, website?}  -> {ok: true} | {error}
+// POST /api/lead  {email, name?, wantsContact?, slots, website?}  -> {ok: true} | {error}
 // Sends the visitor their page and tells the owner someone is interested.
 // Sending is set up in Vercel settings: RESEND_API_KEY, LEAD_FROM (a sender on a verified domain)
 // and LEAD_NOTIFY_TO (where the owner's notices go; comma-separated for more than one).

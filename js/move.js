@@ -23,7 +23,7 @@ const OPTIONS = {
   function load() {
     try { return JSON.parse(sessionStorage.getItem(KEY)) || fresh(); } catch { return fresh(); }
   }
-  function fresh() { return { slots: { who: [], needs: [] }, gtk: {}, page: null, pageFor: "" }; }
+  function fresh() { return { slots: { who: [], needs: [] }, gtk: {}, page: null, pageFor: "", name: "", nameSkipped: false }; }
   function save() { sessionStorage.setItem(KEY, JSON.stringify(state)); }
   const sig = (o) => JSON.stringify(o);
 
@@ -62,6 +62,9 @@ const OPTIONS = {
     if (s.who.length) out.push(s.who.map((w) => OPTIONS.who[w]).join(", ") + (s.kids_ages ? ` (${s.kids_ages})` : ""));
     return out.length ? h("div", { class: "answered" }, out.map((t) => h("span", { text: t }))) : null;
   }
+  // Each reply gets its own heading, so the notes don't all read the same.
+  const LABELS = { destination: "Good to know", timing: "Worth knowing", who: "From experience" };
+  const gtkLabel = (step) => LABELS[step] || "Good to know";
   function gtkCard(step) {
     const el = h("div", { class: "gtk", "data-gtk": step });
     fillGtk(el, step);
@@ -72,15 +75,16 @@ const OPTIONS = {
     el.replaceChildren();
     if (g?.loading) {
       el.classList.add("is-loading");
-      el.append(h("span", { class: "gtk__label", text: "Good to know" }), h("span", { class: "skeleton" }), h("span", { class: "skeleton skeleton--short" }));
+      el.append(h("span", { class: "gtk__label", text: gtkLabel(step) }), h("span", { class: "skeleton" }), h("span", { class: "skeleton skeleton--short" }));
       return;
     }
     el.classList.remove("is-loading");
     if (!g?.note?.text) { el.hidden = true; return; }
     el.hidden = false;
-    el.append(h("span", { class: "gtk__label", text: "Good to know" }), h("p", { text: g.note.text }));
-    if (g.note.link) el.append(h("a", { href: g.note.link.url.replace(/^\//, ""), text: g.note.link.label + " →" }));
+    el.append(h("span", { class: "gtk__label", text: gtkLabel(step) }), h("p", { text: g.note.text }));
+    if (g.note.link) el.append(YEP.peek(g.note.link));
     if (step === "destination" && state.slots.destination === "nl" && !state.slots.employer) el.append(cityPicker());
+    if (step === "destination" && !state.slots.employer) el.append(namePicker());
   }
   // ---------- The Good to know reply, played in order (design D1-Motion) ----------
   // Who signs the notes. Placeholder until the owner approves her first name and photo.
@@ -128,15 +132,21 @@ const OPTIONS = {
     const at = (i) => ({ style: REDUCE ? null : `animation-delay:${300 + 700 * i}ms` });
     const card = h("div", { class: "gtk rise" },
       h("div", { class: "gtk__from" }, avatar(), h("span", { text: signature() })),
-      h("span", { class: "gtk__label", text: "Good to know" }),
+      h("span", { class: "gtk__label", text: gtkLabel(step) }),
       h("p", {}, sentences.map((t, i) => h("span", { class: "fade", ...at(i), text: t.trim() + " " }))));
     const n = sentences.length;
-    if (note.link) card.append(h("a", { class: "fade", ...at(n), href: note.link.url.replace(/^\//, ""), text: note.link.label + " →" }));
+    if (note.link) { const pk = YEP.peek(note.link, "fade"); if (!REDUCE) pk.style.animationDelay = `${300 + 700 * n}ms`; card.append(pk); }
     if (step === "destination" && state.slots.destination === "nl" && !state.slots.employer) {
       const more = cityPicker();
       more.classList.add("fade");
       if (!REDUCE) more.style.animationDelay = `${300 + 700 * n}ms`;
       card.append(more);
+    }
+    if (step === "destination" && !state.slots.employer) {
+      const nm = namePicker();
+      nm.classList.add("fade");
+      if (!REDUCE) nm.style.animationDelay = `${300 + 700 * n}ms`;
+      card.append(nm);
     }
     return { card, length: 300 + 700 * n };
   }
@@ -157,6 +167,34 @@ const OPTIONS = {
     draw();
     return wrap;
   }
+  // Design R1: an optional first name after the first reply, used once in the next question and on the page.
+  const whenTitle = () => state.name ? `${state.name}, when are you moving?` : "When are you moving?";
+  function namePicker() {
+    const wrap = h("div", { class: "gtk__more namebox" });
+    const draw = () => {
+      const t = document.querySelector('h1[data-title="destination"]');
+      if (t) t.textContent = whenTitle();
+      if (state.name) return YEP.put(wrap, h("p", { class: "gtk__line" }, `Nice to meet you, ${state.name}. `,
+        h("button", { type: "button", class: "linkbtn", text: "Change", onclick: () => { state.name = ""; save(); draw(); } })));
+      if (state.nameSkipped) return wrap.replaceChildren();
+      const input = h("input", { class: "qinput", type: "text", maxlength: "40", autocomplete: "given-name", "aria-label": "Your first name", placeholder: "First name" });
+      const form = h("form", { class: "namebox__form", onsubmit: (e) => {
+        e.preventDefault();
+        const v = input.value.replace(/[<>\r\n]/g, "").trim().slice(0, 40);
+        if (!v) { input.focus(); return; }
+        state.name = v; save(); draw();
+      } },
+        input,
+        h("button", { type: "submit", class: "btn btn--primary", text: "That's me" }),
+        h("button", { type: "button", class: "linkbtn", text: "Skip", onclick: () => { state.nameSkipped = true; save(); draw(); } }));
+      YEP.put(wrap,
+        h("p", { class: "qgroup__label", text: "By the way, what should I call you?" }),
+        form,
+        h("p", { class: "namebox__hint", text: "Just so your page can say hello. We don't keep it." }));
+    };
+    draw();
+    return wrap;
+  }
   function choiceButton(label, selected, onclick) {
     return h("button", { type: "button", class: "pill" + (selected ? " is-selected" : ""), "aria-pressed": selected ? "true" : "false", onclick, text: label });
   }
@@ -164,7 +202,7 @@ const OPTIONS = {
   function screen({ n, title, body, step, said, next, back, multi, cont = "Continue" }) {
     const q = h("div", { class: "qblock" },
       h("p", { class: "qscreen__count", text: `Question ${n} of 4` }),
-      h("h1", { text: title }),
+      h("h1", { text: title, "data-title": step }),
       body,
       multi ? h("a", { href: next, class: "btn btn--primary qscreen__continue", text: cont }) : null,
       h("a", { href: next, class: "qscreen__skipq", text: "Skip this question" }));
@@ -182,7 +220,7 @@ const OPTIONS = {
     const s = state.slots;
     const body = h("div", { class: "pills pills--grid" }, Object.entries(OPTIONS.timings).map(([k, v]) =>
       choiceButton(v, s.timing === k, () => { s.timing = k; save(); location.hash = "#who"; })));
-    return screen({ n: 2, title: "When are you moving?", body, step: "destination", said: saidWhere(), next: "#who", back: "index.html" });
+    return screen({ n: 2, title: whenTitle(), body, step: "destination", said: saidWhere(), next: "#who", back: "index.html" });
   }
   const saidWhere = () => state.slots.destination
     ? (state.slots.city ? `${OPTIONS.destinations[state.slots.destination]}, ${OPTIONS.cities[state.slots.city]}` : OPTIONS.destinations[state.slots.destination]) : "";
@@ -278,116 +316,125 @@ const OPTIONS = {
       h("span", { class: "skeleton skeleton--light" }))));
     fetch("api/move", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slots: state.slots }) })
       .then((r) => r.json())
-      .then((page) => { state.page = page; state.pageFor = key; save(); YEP.put(wrap, ...adventure(page)); })
+      .then((page) => { state.page = page; state.pageFor = key; state.sentTo = ""; save(); YEP.put(wrap, ...adventure(page)); })
       .catch(() => wrap.replaceChildren(h("div", { class: "container section" },
         h("h1", { text: "Sorry, we couldn't make your page just now." }),
         h("p", {}, "Please ", h("a", { href: "services.html", text: "browse our services" }), " or ", h("a", { href: "contact.html", text: "get in touch" }), "."))));
     return wrap;
   }
 
-  function adventure(p) {
+  // Where the page is about, for the headline.
+  function placeName() {
     const s = state.slots;
-    const extrasTitle = s.employer ? "Good to know" : {
-      nl: "Things families moving to the Netherlands also need",
-      atlanta: "Where we help",
-      "nl-us": "Heading the other way",
-    }[s.destination] || "Where we help";
-    return [
-      h("section", { class: "adv-hero" }, h("div", { class: "container adv-hero__inner" },
-        h("div", {},
-          h("p", { class: "eyebrow", text: "Your adventure" }),
-          h("h1", { text: p.headline }),
-          p.intro ? h("p", { class: "adv-hero__intro", text: p.intro }) : null),
-        h("a", { href: s.employer ? "#employer" : "#when", class: "adv-hero__change", text: "Change my answers" }))),
-      h("div", { class: "container adv-grid" },
-        h("div", { class: "adv-main" },
-          h("h2", { class: "label", text: s.employer ? "What we'd take on" : "What's on your mind" }),
-          s.employer && s.employer.services.length ? h("ul", { class: "checklist" }, s.employer.services.map((k) => h("li", { text: OPTIONS.employerServices[k] }))) : null,
-          p.cards.map((c) => withMarginNote(YEP.snippetCard(c, { big: true }), c.id)),
-          p.extras.length ? h("h2", { class: "label", text: extrasTitle }) : null,
-          p.extras.length ? h("div", { class: "snip-grid" }, p.extras.map((c) => YEP.snippetCard(c))) : null,
-          p.follow_ups?.length ? h("div", { class: "followups" },
-            h("h2", { class: "label", text: "People also ask next" }),
-            h("div", { class: "pills" }, p.follow_ups.map((q) => h("a", { class: "pill", href: "ask.html#q=" + encodeURIComponent(q), text: q })))) : null,
-          askForm()),
-        h("aside", { class: "adv-aside" },
-          YEP.founderCard(),
-          h("div", { class: "panel" },
-            h("h2", { class: "label", text: "How it would go" }),
-            h("ol", { class: "steps" },
-              h("li", {}, h("strong", { text: "1. Listen" }), h("span", { text: "A first conversation about your family, your timeline and what matters most. No commitment." })),
-              h("li", {}, h("strong", { text: "2. Plan" }), h("span", { text: "A plan covering paperwork, housing, schools, healthcare and day-one details." })),
-              h("li", {}, h("strong", { text: "3. Support" }), h("span", { text: "In-person coaching through arrival, settling in and the first months." })))),
-          leadPanel(),
-          h("div", { class: "panel" },
-            h("h2", { class: "label", text: "Your answers" }),
-            h("dl", { class: "answers" }, p.answers.flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { text: v })]))))),
-    ];
+    if (s.employer) return "";
+    if (s.destination === "nl") return s.city && s.city !== "elsewhere" ? OPTIONS.cities[s.city] : "the Netherlands";
+    return { atlanta: "the Atlanta area", "nl-us": "the United States" }[s.destination] || "";
   }
+  const topicsOf = (p) => [...p.cards, ...p.extras];
+  // "what landing in the Netherlands means" / "what your team's move means"
+  const overviewOf = () => state.slots.employer ? "what your team's move means"
+    : placeName() ? `what landing in ${placeName()} means` : "what your move means";
 
-  // At the end: the visitor leaves their email, gets this page by email, and Leontien gets a note.
-  function leadPanel() {
-    const panel = h("div", { class: "panel panel--warm lead", id: "lead" });
-    const form = h("form", { class: "lead__form", novalidate: "" },
-      h("label", { class: "lead__label", for: "lead-email", text: "Your email" }),
-      h("input", { id: "lead-email", class: "qinput", type: "email", name: "email", required: "", autocomplete: "email", placeholder: "you@example.com" }),
-      h("label", { class: "lead__label", for: "lead-name", text: "Your name (optional)" }),
-      h("input", { id: "lead-name", class: "qinput", type: "text", name: "name", autocomplete: "name", maxlength: "80" }),
-      h("label", { class: "lead__check" },
-        h("input", { type: "checkbox", name: "wantsEstimate", checked: "" }),
-        h("span", { text: "I'd also like a budget estimate" })),
-      h("input", { class: "lead__hp", type: "text", name: "website", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" }),
-      h("button", { class: "btn btn--primary", type: "submit", text: "Email me my page" }),
-      h("p", { class: "lead__msg", role: "status" }),
-      h("p", { class: "panel__small", text: "We send you this page and Leontien reaches out personally. Your email is used for nothing else." }));
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const msg = form.querySelector(".lead__msg"), btn = form.querySelector("button");
-      const field = (n) => form.querySelector(`[name="${n}"]`);
-      const email = field("email").value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "Please check your email address."; field("email").focus(); return; }
-      btn.disabled = true; msg.textContent = "Sending…";
-      let ok = false, err = "";
-      try {
-        const r = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, name: field("name").value, wantsEstimate: field("wantsEstimate").checked, website: field("website").value, slots: state.slots }) });
-        ok = r.ok; if (!ok) err = (await r.json().catch(() => ({}))).error || "";
-      } catch { err = "network"; }
-      if (ok) {
-        YEP.put(panel, h("h2", { text: "On its way" }),
-          h("p", { text: `We've sent your page to ${email}. Leontien will reach out personally within a couple of days.` }));
-        return;
-      }
-      btn.disabled = false;
-      msg.textContent = err === "bad_email" ? "Please check your email address."
-        : "Sorry, we couldn't send this right now. Please try again later, or message us on Facebook.";
-    });
-    YEP.put(panel, h("h2", { text: "Get this page by email" }), h("p", { text: "Leave your email and we'll send you your page. Leontien will reach out personally." }), form);
-    return panel;
-  }
-
-  // Leontien's handwritten notes beside matching cards (idea 2). Cut down from her approved words.
+  // Leontien's handwritten notes under a matching card (idea 2). Cut down from her approved words.
   const MARGIN_NOTES = {
     schools: "Finding the right school for the kids is where my heart is.\u00a0—\u00a0L.",
     housing: "I've been a realtor and staged homes. I'll walk the neighbourhoods with you.\u00a0—\u00a0L.",
   };
-  function withMarginNote(card, id) {
+  function marginNote(id) {
     const text = MARGIN_NOTES[id];
-    if (!text) return card;
-    card.classList.add("snip--noted");
-    card.append(h("aside", { class: "margin-note" },
-      YEP.svg('<path d="M20 4c-6 1-11 5-13 12"/><path d="M4 13l3 4 4-2"/>', 28),
-      h("span", { text })));
-    return card;
+    return text ? h("aside", { class: "margin-note margin-note--under" },
+      YEP.svg('<path d="M20 4c-6 1-11 5-13 12"/><path d="M4 13l3 4 4-2"/>', 28), h("span", { text })) : null;
   }
 
-  function askForm() {
-    const input = h("input", { type: "text", class: "qinput", placeholder: "Anything else you'd like to know?", "aria-label": "Ask anything else" });
-    return h("form", { class: "askline", onsubmit: (e) => {
-      e.preventDefault();
-      const q = input.value.trim();
-      if (q) YEP.ask(q);
-    } }, input, h("button", { type: "submit", class: "btn btn--primary", text: "Ask" }));
+  // Step 1 (design R2): your head start. Three topics and one button; the rest comes by email.
+  function adventure(p) {
+    const s = state.slots, all = topicsOf(p);
+    const sent = !!state.sentTo;
+    const shown = sent ? all : all.slice(0, 3);
+    const more = all.length - 3;
+    const place = placeName();
+    const headline = s.employer
+      ? (state.name ? `${state.name}, here's your team's head start.` : "Here's your team's head start.")
+      : `${state.name ? state.name + ", here's" : "Here's"} your head start${place ? " in " + place : ""}.`;
+    const col = (c, i) => h("div", { class: "head-col" }, YEP.snippetCard(c, { link: false }), i === 0 ? marginNote(c.id) : null);
+    return [
+      h("section", { class: "adv-hero" }, h("div", { class: "container" },
+        h("p", { class: "eyebrow", text: "Your head start" }),
+        h("h1", { text: headline }),
+        p.intro ? h("p", { class: "adv-hero__intro", text: p.intro }) : null,
+        h("div", { class: "head-chips" },
+          p.answers.filter(([, v]) => v && v !== "Not said").map(([, v]) => h("span", { class: "head-chip", text: v })),
+          h("a", { href: s.employer ? "#employer" : "#when", class: "head-chips__change", text: "Change" })))),
+      h("div", { class: "container head" },
+        h("p", { class: "head-lead", text: "Based on what you told me, we can help you with:" }),
+        h("div", { class: "head-grid" }, shown.map(col)),
+        sent
+          ? h("div", { class: "head-strip head-strip--sent" },
+              h("img", { class: "avatar", src: OWNER.photo, alt: "" }),
+              h("div", {}, h("h2", { text: "Your overview is on its way" }),
+                h("p", { text: `We sent it to ${state.sentTo}.` })))
+          : h("div", { class: "head-strip" },
+              h("img", { class: "avatar", src: OWNER.photo, alt: "" }),
+              h("div", { class: "head-strip__text" },
+                h("h2", { text: `Happy to send you an initial overview of ${overviewOf()}.` }),
+                h("p", { text: more > 0
+                  ? `Everything above, plus ${more} more thing${more === 1 ? "" : "s"} we picked for you, in one email. Free, no strings.`
+                  : "Everything above in one email, to keep and share. Free, no strings." })),
+              h("a", { href: "#send", class: "btn btn--primary", text: "Send me my overview →" }))),
+    ];
+  }
+
+  // Step 2 (design R3): only the email. The visitor gets the page; Leontien gets a note.
+  function send() {
+    const p = state.page;
+    if (!p || state.pageFor !== sig(state.slots)) { location.replace("#result"); return h("div"); }
+    const total = topicsOf(p).length;
+    const card = h("div", { class: "send-card" });
+    const done = (email) => YEP.put(card,
+      h("img", { class: "avatar avatar--lg", src: OWNER.photo, alt: "" }),
+      h("h1", { text: "Your overview is on its way" }),
+      h("p", { text: state.wantsContact ? `We sent it to ${email}. I'll reach out personally within a couple of days.` : `We sent it to ${email}. Questions? Just reply to that email.` }),
+      h("a", { href: "#result", class: "btn btn--primary", text: "Back to my head start" }));
+    if (state.sentTo) done(state.sentTo);
+    else {
+      const form = h("form", { class: "send-form", novalidate: "" },
+        h("label", { class: "lead__label", for: "lead-email", text: "Your email" }),
+        h("input", { id: "lead-email", class: "qinput", type: "email", name: "email", required: "", autocomplete: "email", placeholder: "you@example.com" }),
+        h("label", { class: "lead__check" },
+          h("input", { type: "checkbox", name: "wantsContact" }),
+          h("span", { text: "I'd like Leontien to reach out personally (optional)" })),
+        h("input", { class: "lead__hp", type: "text", name: "website", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" }),
+        h("button", { class: "btn btn--primary", type: "submit", text: "Email me my overview" }),
+        h("p", { class: "lead__msg", role: "status" }),
+        h("p", { class: "panel__small", text: "We only use your email to send your overview, and to reach out if you ask us to." }));
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = form.querySelector(".lead__msg"), btn = form.querySelector("button");
+        const field = (n) => form.querySelector(`[name="${n}"]`);
+        const email = field("email").value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "Please check your email address."; field("email").focus(); return; }
+        btn.disabled = true; msg.textContent = "Sending…";
+        let ok = false, err = "";
+        try {
+          const r = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, name: state.name || "", wantsContact: field("wantsContact").checked, website: field("website").value, slots: state.slots }) });
+          ok = r.ok; if (!ok) err = (await r.json().catch(() => ({}))).error || "";
+        } catch { err = "network"; }
+        if (ok) { state.sentTo = email; state.wantsContact = field("wantsContact").checked; save(); done(email); return; }
+        btn.disabled = false;
+        msg.textContent = err === "bad_email" ? "Please check your email address."
+          : "Sorry, we couldn't send this right now. Please try again later, or message us on Facebook.";
+      });
+      YEP.put(card,
+        h("img", { class: "avatar avatar--lg", src: OWNER.photo, alt: "" }),
+        h("h1", { text: `Where should I send your overview${state.name ? ", " + state.name : ""}?` }),
+        h("p", { text: `An initial overview of ${overviewOf()}, with all ${total} things we picked for you and where to read more.` }),
+        form);
+    }
+    return h("div", { class: "container send" },
+      h("a", { href: "#result", class: "send__back", text: "← Back to my head start" }),
+      card,
+      h("p", { class: "send__steps", text: "Listen · Plan · Support" }));
   }
 
   // ---------- Routing ----------
@@ -414,7 +461,7 @@ const OPTIONS = {
     // Ask for the Good to know note about the answer just given, before showing the next question.
     if (hash === "who" && state.slots.timing) fetchGoodToKnow("timing");
     if (hash === "mind" && state.slots.who.length) fetchGoodToKnow("who");
-    const view = { when, who, mind, employer, result }[hash] || (state.slots.destination ? when : null);
+    const view = { when, who, mind, employer, result, send }[hash] || (state.slots.destination ? when : null);
     if (!view) { location.replace("index.html"); return; }
     document.body.classList.toggle("is-answering", ["when", "who", "mind", "employer"].includes(location.hash.slice(1)) || view === when);
     root.replaceChildren(view());
