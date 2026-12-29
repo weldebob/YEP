@@ -19,6 +19,7 @@
 
   // A house with five windows. on = which are lit (0..4), names = the doorbell.
   const F = [-1, -1]; // answers to the two follow-ups
+  const X = [{}, {}]; // answers to the extra follow-ups, per statement
   const WIN = [[24, 192], [24, 120], [97, 120], [170, 120]];
   const GLOW = "#F9D27A", DARK = "#0E2F36";
   function house(x, c, names, on, cap) {
@@ -93,6 +94,19 @@
     home: [1, "And do you know whose birthday is next?", ["Yes, and the date", "I’d have to look it up", "No idea"], "The next birthday", "Send your friends one link and they fill in their own. Kith reminds you that morning."],
   };
   FU.here = FU.there.slice(); FU.here[0] = 0;
+  // More follow-ups, matched by the statement's words: [question, three answers, title, line, 1 if it's about Kith].
+  // Answer 2 or 3 adds the title and line to the score page.
+  const XF = {
+    "I know whose bell to ring if I’m locked out": ["Do they have a spare key of yours?", ["Yes", "Not yet", "We haven’t talked about it"], "Swap keys", "Ask if they’d hold a spare. It’s an easy favor to ask, and they’ll probably ask one back."],
+    "There’s a place I go every week": ["Do you know anyone’s name there yet?", ["Yes, a few", "One or two faces", "Not yet"], "The faces at your weekly spot", "Tell Kith who you met there, and next week you greet them by name.", 1],
+    "Somebody from here has sat at our table": ["Have you been to theirs yet?", ["Yes", "Not yet", "We haven’t been asked yet"], "The second visit", "The second visit is when it starts to feel like friends. Ask them to show you their favorite spot nearby."],
+    "Somebody here knows when my birthday is": ["And do you know theirs?", ["Yes, and the date", "I’d have to ask", "No idea"], "Their birthday too", "Ask for theirs and put it in Kith. It reminds you on the day.", 1],
+    "I know somebody there I can call": ["Have you called them yet?", ["Yes", "Not yet", "I’m not sure they remember me"], "That first call", "A short message first makes the call easier. Say when you arrive and ask for one tip."],
+    "I’ve found something to join in the first week": ["Do you know when the first time is?", ["Yes, it’s in my calendar", "Roughly", "Not yet"], "Put it in the calendar", "Write down the day and time now, so the first busy week doesn’t swallow it."],
+    "We have a fixed time to talk": ["Did the last one actually happen?", ["Yes", "We moved it", "We skipped it"], "Keep the next one", "If one slips, don’t try to catch up. Just keep the next one."],
+    "Somebody has picked a date to visit": ["Is it in both your calendars?", ["Yes", "Only in mine", "It’s not really fixed yet"], "Make the date real", "Send the dates as a calendar invite, or look at tickets together on a call."],
+  };
+  const xf = (i, k) => XF[set(i)[k][0]];
 
   let kid = -1, w = -1, at = 0, H = [], B = [], side = 0;
   const key = (i) => i ? (w === 0 ? "bye" : "home") : (w === 0 ? "there" : "here");
@@ -108,11 +122,32 @@
     return `<div class="fu" role="group" aria-label="${f[1]}"><p>${f[1]}</p><div>` +
       f[2].map((t, k) => `<button type="button" data-f="${k}" aria-pressed="${F[i] === k}">${t}</button>`).join("") + "</div></div>";
   }
+  function askX(i, k) {
+    const f = xf(i, k);
+    if (!f || !on(i).includes(k)) return "";
+    return `<div class="fu" role="group" aria-label="${f[0]}"><p>${f[0]}</p><div>` +
+      f[1].map((t, n) => `<button type="button" data-x="${n}" data-xk="${k}" aria-pressed="${X[i][k] === n}">${t}</button>`).join("") + "</div></div>";
+  }
+  // Everything the follow-ups turned up, per side: [title, line, about Kith].
+  function found() {
+    const L = [];
+    [0, 1].forEach((i) => {
+      if (F[i] > 0 && on(i).includes(fu(i)[0])) L.push([fu(i)[3], fu(i)[4], 1]);
+      on(i).forEach((k) => { const f = xf(i, k); if (f && X[i][k] > 0) L.push([f[2], f[3], f[4]]); });
+    });
+    return L;
+  }
+  function steps() {
+    const L = found().filter((x) => !x[2]);
+    if (!L.length) return "";
+    return `<div class="hp"><span class="eyebrow">Small next steps</span><div>` +
+      L.map((x) => `<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join("") + "</div></div>";
+  }
   function helps() {
-    const L = [0, 1].filter((i) => F[i] > 0 && on(i).includes(fu(i)[0]));
+    const L = found().filter((x) => x[2]);
     if (!L.length) return "";
     return `<div class="hp"><span class="eyebrow">Where Kith helps</span><div>` +
-      L.map((i) => `<div><h3>${fu(i)[3]}</h3><p>${fu(i)[4]}</p></div>`).join("") +
+      L.map((x) => `<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join("") +
       `</div><button type="button" class="txt" data-j="kith">See how Kith does that</button></div>`;
   }
   function head() {
@@ -141,7 +176,7 @@
       quiz.innerHTML = `<span class="eyebrow">${at + 2} of 4</span><h2>${title}</h2><div class="box"><div class="l">` +
         `<h3 tabindex="-1" data-fr-focus>What’s already true?</h3><p class="sub">Each one turns on a light.</p><div class="op ck">` +
         set(i).map((x, k) => `<button type="button" data-k="${k}" aria-pressed="${o.includes(k)}">${x[0]}</button>` +
-          (k === fu(i)[0] ? `<div data-fr-fu aria-live="polite">${ask(i)}</div>` : "")).join("") +
+          (k === fu(i)[0] ? `<div data-fr-fu aria-live="polite">${ask(i)}</div>` : xf(i, k) ? `<div data-fr-x="${k}" aria-live="polite">${askX(i, k)}</div>` : "")).join("") +
         `</div><div class="nxt"><button type="button" class="btn btn--primary" data-j="next">${o.length ? (i ? "Show my score" : "Next") : "None of these yet"}</button>` +
         `<button type="button" class="txt" data-j="back">Back</button></div></div><div class="r s">${single(i, o)}</div></div>`;
     } else {
@@ -157,7 +192,7 @@
         `<div class="one"><div><span class="eyebrow">${all ? "This week" : `Within reach: ${n + 1} out of 10`}</span><h3>${x[1]}</h3><p>${x[2]}</p></div>` +
         `<div><p class="lb">${x[4] ? "You could say:" : "You could send:"}</p><div class="bub">${m}</div>` +
         (x[4] ? "" : '<button type="button" class="btn btn--outline" data-j="copy">Copy the message</button>') +
-        `<div>${other}</div></div></div>${helps()}` +
+        `<div>${other}</div></div></div>${steps()}${helps()}` +
         `<p class="cnt">Ten things you could tap, one light each. We picked them ourselves, and your answers stay on this page. ` +
         `<button type="button" class="txt" data-j="again">Start again</button></p>`;
     }
@@ -205,10 +240,10 @@
   kithTab();
 
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-w],[data-c],[data-t],[data-k],[data-j],[data-f],[data-fr]");
+    const t = e.target.closest("[data-w],[data-c],[data-t],[data-k],[data-j],[data-f],[data-x],[data-fr]");
     if (!t) return;
     const d = t.dataset;
-    if (d.fr === "start") { e.preventDefault(); kid = -1; w = -1; at = 0; H = []; B = []; F[0] = F[1] = -1; draw(true); return; }
+    if (d.fr === "start") { e.preventDefault(); kid = -1; w = -1; at = 0; H = []; B = []; F[0] = F[1] = -1; X[0] = {}; X[1] = {}; draw(true); return; }
     if (d.t !== undefined) { kt = +d.t; kithTab(); kithBox.querySelector(`[data-t="${kt}"]`).focus(); return; }
     if (!quiz.contains(t)) return;
     if (d.c !== undefined) { kid = +d.c; kt = kid ? 1 : 0; kithTab(); draw(true); return; }
@@ -217,8 +252,14 @@
       if (p < 0) o.push(k); else o.splice(p, 1);
       t.setAttribute("aria-pressed", String(p < 0));
       if (k === fu(i)[0]) { F[i] = -1; quiz.querySelector("[data-fr-fu]").innerHTML = ask(i); }
+      else if (xf(i, k)) { delete X[i][k]; quiz.querySelector(`[data-fr-x="${k}"]`).innerHTML = askX(i, k); }
       quiz.querySelector(".box .r").innerHTML = single(i, o);
       quiz.querySelector("[data-j=next]").textContent = o.length ? (at === 2 ? "Show my score" : "Next") : "None of these yet";
+      return;
+    }
+    if (d.x !== undefined) {
+      X[at - 1][+d.xk] = +d.x;
+      quiz.querySelectorAll(`[data-xk="${d.xk}"]`).forEach((b) => b.setAttribute("aria-pressed", String(b === t)));
       return;
     }
     if (d.f !== undefined) {
@@ -234,10 +275,10 @@
       t.textContent = "Copied ✓";
       return;
     }
-    if (d.w !== undefined) { if (+d.w !== w) { H = []; B = []; F[0] = F[1] = -1; } w = +d.w; at = 1; }
+    if (d.w !== undefined) { if (+d.w !== w) { H = []; B = []; F[0] = F[1] = -1; X[0] = {}; X[1] = {}; } w = +d.w; at = 1; }
     else if (d.j === "next") { at++; if (at === 3) start(); }
     else if (d.j === "back") { if (at) at--; else kid = -1; }
-    else if (d.j === "again") { kid = -1; w = -1; at = 0; H = []; B = []; F[0] = F[1] = -1; }
+    else if (d.j === "again") { kid = -1; w = -1; at = 0; H = []; B = []; F[0] = F[1] = -1; X[0] = {}; X[1] = {}; }
     else return;
     draw(true);
   });
