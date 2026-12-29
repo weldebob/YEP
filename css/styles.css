@@ -895,3 +895,9 @@ body.is-answering #site-footer { display: none; }
   .send-card { padding: var(--space-5); }
 }
 .head-lead { margin: 0 0 -8px; font-family: var(--font-heading); font-size: 1.25rem; color: var(--color-primary-dark); }
+
+/* ----- The Hague page: photo hero and intro splits ------------- */
+.hero-photo--hague { background-image: url("../images/schiphol-wide.jpg"); background-position: center 40%; }
+.hero-photo--hague .eyebrow { color: #f2b49b; }
+.split--intro { margin-bottom: var(--space-8); }
+.split--intro .split__text h2 { margin-top: var(--space-2); }
