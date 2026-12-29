@@ -918,3 +918,7 @@ body.is-answering #site-footer { display: none; }
   .site-nav { gap: var(--space-4); }
   .header-ask { flex: 1 1 160px; min-width: 0; max-width: 260px; }
 }
+
+/* Home: the recurring "people take longer" note */
+.theme-note { max-width: 46rem; margin: var(--space-7) auto 0; text-align: center; color: var(--color-text-muted); font-size: 1.05rem; }
+.theme-note a { color: var(--color-accent-dark); font-weight: 600; }
