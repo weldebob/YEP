@@ -901,3 +901,24 @@ body.is-answering #site-footer { display: none; }
 .hero-photo--hague .eyebrow { color: #f2b49b; }
 .split--intro { margin-bottom: var(--space-8); }
 .split--intro .split__text h2 { margin-top: var(--space-2); }
+
+/* ----- Home: featured page cards ------------------------------ */
+.grid--2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.card--pic { padding: 0; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: transform .2s, box-shadow .2s; }
+.card--pic:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.card--pic img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.card--pic__body { padding: var(--space-5) var(--space-6) var(--space-6); }
+.card--pic__body p { color: var(--color-text-muted, inherit); }
+.card--pic__more { display: inline-block; margin-top: var(--space-3); font-weight: 600; color: var(--color-accent-dark); }
+@media (prefers-reduced-motion: reduce) { .card--pic, .card--pic:hover { transition: none; transform: none; } }
+
+/* Seven menu items: keep each label on one line, tighten between 721px and 1100px */
+.site-nav a, .site-logo { white-space: nowrap; }
+@media (min-width: 721px) and (max-width: 1100px) {
+  .site-nav { gap: var(--space-4); }
+  .header-ask { flex: 1 1 160px; min-width: 0; max-width: 260px; }
+}
+
+/* Home: the recurring "people take longer" note */
+.theme-note { max-width: 46rem; margin: var(--space-7) auto 0; text-align: center; color: var(--color-text-muted); font-size: 1.05rem; }
+.theme-note a { color: var(--color-accent-dark); font-weight: 600; }

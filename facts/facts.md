@@ -25,6 +25,8 @@ Owner answers received 17 and 18 Dec 2026 (relayed by Bob through Bobbin).
 - [approved] YEP has helped dozens of families settle into the Atlanta area.
 - [approved] Trusted by employers.
 - [approved] Coaching is offered in English, Dutch and French.
+- [approved] In our experience, settling in takes around nine months, about as long as a pregnancy. It can go faster or slower, depending on how you land. (Bob, from the family's own experience, 29 Dec 2026; recheck wording with Leontien.)
+- [approved] Keeping your old friends and making new ones is part of settling in, and gets attention alongside the house, the school and the paperwork. See friends.html. (Bob, 29 Dec 2026.)
 - [approved] Leontien founded Your Expat Partner. Her first name and photo sign the site's "Good to know" notes. (Name and photo sent by Bob, 19 Dec 2026.)
 - [approved] Leontien works with a small team; YEP is not a one-person business. (Approved by Bob for the internal preview, 19 Dec 2026; recheck with Leontien before going live.)
 - [approved] Leontien's own words, shown on the welcome and Your adventure pages: (Approved by Bob for the internal preview, 19 Dec 2026; recheck with Leontien before going live.)
