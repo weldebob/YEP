@@ -1,0 +1,9 @@
+# Your Expat Partner
+# Search engines and AI assistants are welcome to read and cite this site.
+# Plain-text facts for assistants: https://www.yourexpatpartner.com/llms.txt
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://www.yourexpatpartner.com/sitemap.xml
