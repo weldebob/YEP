@@ -922,3 +922,21 @@ body.is-answering #site-footer { display: none; }
 /* Home: the recurring "people take longer" note */
 .theme-note { max-width: 46rem; margin: var(--space-7) auto 0; text-align: center; color: var(--color-text-muted); font-size: 1.05rem; }
 .theme-note a { color: var(--color-accent-dark); font-weight: 600; }
+
+/* ----- "You pick what you need" (Hague essentials) ----- */
+.pick-panel {
+  background: var(--color-primary-dark); color: var(--color-text-on-dark);
+  border-radius: var(--radius-lg); padding: var(--space-6) var(--space-8);
+  margin: 0 auto var(--space-8); max-width: 820px; text-align: center;
+}
+.pick-panel__big { font-family: var(--font-heading); font-size: 1.75rem; line-height: 1.2; margin: 0 0 var(--space-2); color: var(--color-text-on-dark); }
+.pick-panel__small { margin: 0 0 var(--space-4); color: var(--color-text-on-dark); opacity: .92; }
+.pick-panel__legend { list-style: none; padding: 0; margin: 0; display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap; }
+.tag { display: inline-flex; align-items: center; gap: .4em; font-size: .8rem; font-weight: 600; letter-spacing: .01em; padding: .3em .75em; border-radius: 999px; }
+.tag--ours { background: #e3f0ee; color: var(--color-primary-dark); }
+.tag--ours::before { content: "\2713"; }
+.tag--ifneeded { background: #fff; color: var(--color-accent-dark); border: 1.5px dashed var(--color-accent); }
+.card--pick .tag { margin-bottom: var(--space-3); }
+.card--ifneeded { border: 2px dashed var(--color-accent); background: #fffaf7; box-shadow: none; }
+.pick-cta { text-align: center; margin: var(--space-8) 0 0; }
+@media (max-width: 720px) { .pick-panel { padding: var(--space-5) var(--space-4); } .pick-panel__big { font-size: 1.4rem; } }
