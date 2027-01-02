@@ -84,7 +84,8 @@ These apply to both Atlanta and the Netherlands.
 - [approved] Setting up DigiD, the Dutch government login.
 - [approved] Registering with a family doctor (huisarts), and choosing the mandatory Dutch basic health insurance.
 - [approved] Getting around: bikes, public transport cards, and exchanging a driving licence.
-- [approved] Pointing to specialists for the expat tax arrangement and immigration paperwork (YEP coordinates; it does not give tax or legal advice).
+- [approved] Pointing to specialists for the expat tax arrangement and immigration paperwork, only if the family needs one (YEP coordinates; it does not give tax or legal advice).
+- [approved] A lot is covered, and every part is optional: the family chooses the parts they want help with. (Bob, 2 Jan 2027; recheck wording with Leontien.)
 - [approved] Dutch lessons and the local expat and international communities.
 - [approved] For diplomatic and international-organisation families in The Hague: help alongside the employer's own relocation office.
 
